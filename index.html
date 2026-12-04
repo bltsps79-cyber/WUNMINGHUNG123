@@ -1,0 +1,4558 @@
+<!doctype html>
+<!-- 《春秋問道戰棋》單一離線版：所有樣式、2.5D立體戰棋引擎與題庫均已內嵌，雙擊即玩。 -->
+<html lang="zh-Hant-HK"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>春秋問道戰棋 — 《論仁、論孝、論君子》中文科互動遊戲</title>
+<style>/* ===== css/tactics.css ===== */
+/* 《春秋問道戰棋》— 嚴格還原方案 C 原圖的四隅木雕銅框全畫面戰棋介面 */
+:root {
+  --chamber-center: #584e45;
+  --chamber-mid: #3a332d;
+  --chamber-edge: #241f1c;
+  --wood-top: #7d5131;
+  --wood-mid: #633e24;
+  --wood-bot: #4a2d19;
+  --wood-rim: #c9965b;
+  --wood-rim-hi: #e8be88;
+  --wood-inner: #2e1a0d;
+  --parchment: #fbf4e4;
+  --parchment-2: #efe0bf;
+  --ink: #291d15;
+  --ink-soft: #6b5544;
+  --gold: #ffd966;
+  --jade: #3c9c7e;
+  --crimson: #c43e35;
+  --font: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  --serif: "Kaiti TC", "DFKai-SB", "BiauKai", "Noto Serif TC", serif;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  width: 100%; min-height: 100vh;
+  background: radial-gradient(ellipse at 50% 48%, var(--chamber-center) 0%, var(--chamber-mid) 58%, var(--chamber-edge) 100%);
+  color: #fff6e5;
+  font-family: var(--font);
+  font-size: 16.5px; line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+
+#app {
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* 方案 C 標誌性雙層胡桃木雕銅邊面板 */
+.c-frame {
+  background: linear-gradient(180deg, var(--wood-top) 0%, var(--wood-mid) 45%, var(--wood-bot) 100%);
+  border: 3px solid var(--wood-rim);
+  border-radius: 11px;
+  box-shadow:
+    inset 0 0 0 2.5px var(--wood-inner),
+    inset 0 2px 0 rgba(255,232,192,0.38),
+    0 9px 24px rgba(0,0,0,0.58);
+}
+
+/* 全螢幕暗石大殿戰棋舞台（無多餘外框，100% 對齊方案 C 全視窗構圖） */
+.stage-viewport {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 690px;
+  background:
+    radial-gradient(ellipse 68% 60% at 50% 50%, rgba(112,98,84,0.68) 0%, rgba(56,48,42,0.85) 62%, rgba(32,27,24,0.98) 100%);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.stage-viewport canvas.iso-cv {
+  width: min(96vw, 1180px);
+  max-height: calc(100vh - 16px);
+  height: auto;
+  display: block;
+  cursor: pointer;
+  touch-action: manipulation;
+  margin-top: 10px;
+}
+
+/* ================= 1. 左上角：方案 C 角色立繪面板 ＋ 下懸「修養」副頁籤 ================= */
+.hud-topleft-wrap {
+  position: absolute;
+  top: 14px; left: 16px;
+  z-index: 12;
+}
+.hud-topleft {
+  display: flex; align-items: center; gap: 13px;
+  padding: 10px 16px 10px 11px;
+  min-width: 292px;
+}
+.hud-avatar {
+  width: 78px; height: 78px;
+  border-radius: 9px;
+  border: 2.5px solid var(--wood-rim);
+  box-shadow: inset 0 0 0 1.5px #24140a, 0 4px 10px rgba(0,0,0,0.5);
+  flex-shrink: 0;
+  background: #3b2a1e;
+}
+.hud-stats { flex: 1; min-width: 168px; }
+.hud-name {
+  font-size: 19px; font-weight: bold; color: #fff6e0;
+  text-shadow: 0 2px 3px rgba(0,0,0,0.65);
+  border-bottom: 1.5px solid rgba(40,22,10,0.55);
+  padding-bottom: 3px; margin-bottom: 6px;
+}
+.hud-hp-row {
+  display: flex; align-items: center; gap: 16px;
+  font-size: 16px; font-weight: bold; margin-bottom: 7px;
+}
+.stat-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  color: #fff5e4; text-shadow: 0 1px 2px #000;
+}
+.stat-chip img { width: 19px; height: 19px; display: block; }
+.qi-row { display: flex; align-items: center; gap: 6px; }
+.qi-row img { width: 19px; height: 19px; flex-shrink: 0; }
+.qi-bar-wrap {
+  flex: 1; height: 16px;
+  background: #2b1b10;
+  border: 2px solid #966a41;
+  border-radius: 5px;
+  overflow: hidden; position: relative;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.65);
+}
+.qi-bar-fill {
+  height: 100%;
+  background: linear-gradient(180deg, #7be36b 0%, #48a346 55%, #327a33 100%);
+  transition: width .25s ease;
+}
+.qi-bar-txt {
+  position: absolute; inset: 0;
+  font-size: 11.5px; font-weight: bold; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  text-shadow: 0 1px 2px #000;
+}
+/* 左上角下懸頁籤（完全對應方案 C 左上角下方的 Stats 小木牌） */
+.hud-subtab {
+  display: inline-flex; align-items: center; gap: 5px;
+  margin-left: 10px; margin-top: -3px;
+  padding: 4px 18px 5px;
+  background: linear-gradient(180deg, #694226 0%, #4b2d18 100%);
+  border: 2.5px solid var(--wood-rim);
+  border-top: 0;
+  border-radius: 0 0 9px 9px;
+  color: #f5dfc0; font-size: 13px; font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 5px 12px rgba(0,0,0,0.45);
+}
+.hud-subtab:hover { filter: brightness(1.12); color: #fff; }
+
+/* ================= 2. 頂部中央：方案 C 回紋雙耳梯形章節牌匾 ================= */
+.hud-topcenter {
+  position: absolute;
+  top: 0; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: stretch;
+  z-index: 12;
+  filter: drop-shadow(0 8px 16px rgba(0,0,0,0.55));
+}
+.plaque-ear {
+  width: 26px;
+  background: linear-gradient(180deg, #8a5c36 0%, #59381f 100%);
+  border: 2.5px solid var(--wood-rim);
+  border-top: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: #d9a86c; font-size: 13px; font-weight: bold;
+}
+.plaque-ear.left { border-right: 0; border-radius: 0 0 0 10px; }
+.plaque-ear.right { border-left: 0; border-radius: 0 0 10px 0; }
+.plaque-body {
+  background: linear-gradient(180deg, #784d2d 0%, #4d2f1a 100%);
+  border: 3px solid var(--wood-rim);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  padding: 6px 24px 8px;
+  text-align: center;
+  box-shadow: inset 0 -2px 0 var(--wood-inner);
+}
+.plaque-body .stage-title {
+  font-size: 18px; font-weight: bold; color: #ffe382;
+  letter-spacing: 1.5px; text-shadow: 0 2px 3px rgba(0,0,0,0.65);
+}
+.stele-pips {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin-top: 3px; font-size: 12.5px; color: #f5e3c6;
+}
+.pip-pill {
+  padding: 1px 8px; border-radius: 10px;
+  background: rgba(32,18,10,0.6);
+  border: 1px solid rgba(215,168,105,0.55);
+}
+.pip-pill.done {
+  background: rgba(34,112,82,0.85);
+  border-color: #9bf2cf; color: #dcfff0;
+}
+
+/* ================= 3. 右上角：方案 C 四方圖示塢 ＋ 獨立齒輪鈕 ================= */
+.hud-topright-wrap {
+  position: absolute;
+  top: 14px; right: 16px;
+  display: flex; align-items: flex-start; gap: 9px;
+  z-index: 12;
+}
+.hud-topright {
+  display: flex; gap: 8px;
+  padding: 8px 10px;
+}
+.top-icon-card {
+  width: 62px;
+  border-radius: 9px;
+  border: 2px solid #cfa068;
+  background: linear-gradient(180deg, #593820 0%, #382111 100%);
+  color: #fff2d6;
+  font-family: inherit; font-size: 12px; font-weight: bold;
+  padding: 4px 3px 3px;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255,230,185,0.3), 0 3px 6px rgba(0,0,0,0.4);
+  transition: transform .12s, filter .15s;
+}
+.top-icon-card img { width: 38px; height: 38px; border-radius: 6px; display: block; }
+.top-icon-card:hover { filter: brightness(1.14); transform: translateY(-1px); }
+
+.gear-standalone {
+  width: 54px; height: 54px;
+  padding: 7px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform .15s, filter .15s;
+}
+.gear-standalone img { width: 34px; height: 34px; display: block; }
+.gear-standalone:hover { filter: brightness(1.14); transform: rotate(18deg); }
+
+/* ================= 4. 左下角：方案 C 分頁標籤戰技塢（Action | Record | Scripture） ================= */
+.hud-botleft-wrap {
+  position: absolute;
+  bottom: 14px; left: 16px;
+  z-index: 12;
+}
+.dock-tabs {
+  display: flex; gap: 4px; margin-left: 8px; margin-bottom: -3px; position: relative; z-index: 2;
+}
+.dock-tab {
+  padding: 5px 15px 6px;
+  border: 2.5px solid var(--wood-rim);
+  border-bottom: 0;
+  border-radius: 9px 9px 0 0;
+  background: linear-gradient(180deg, #543621 0%, #3d2616 100%);
+  color: #cdb393; font-family: inherit; font-size: 13px; font-weight: bold;
+  cursor: pointer;
+}
+.dock-tab.active {
+  background: linear-gradient(180deg, #b88a58 0%, #875c34 100%);
+  color: #261509;
+  border-color: var(--wood-rim-hi);
+}
+.dock-tab:hover:not(.active) { color: #fff2d9; filter: brightness(1.12); }
+
+.hud-botleft {
+  padding: 11px 12px 9px;
+  display: flex; align-items: center; gap: 8px;
+}
+.dock-arrow {
+  color: #e0b375; font-size: 14px; opacity: 0.85; padding: 0 2px;
+}
+.skill-row { display: flex; gap: 9px; }
+.skill-slot {
+  width: 72px;
+  background: linear-gradient(180deg, #4f301b 0%, #2b190d 100%);
+  border: 2px solid #cfa068;
+  border-radius: 9px;
+  padding: 5px 4px 4px;
+  color: #fff5df;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: center;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.42);
+  transition: transform .12s, filter .15s, border-color .15s;
+}
+.skill-slot:hover:not(:disabled) { filter: brightness(1.15); transform: translateY(-2px); border-color: var(--gold); }
+.skill-slot.active { border-color: #82f7cc; box-shadow: 0 0 14px rgba(130,247,204,0.75); }
+.skill-slot:disabled { opacity: .46; cursor: not-allowed; filter: grayscale(.4); }
+.skill-slot img { width: 44px; height: 44px; border-radius: 7px; display: block; margin: 0 auto 3px; border: 1.5px solid rgba(255,222,160,0.45); }
+.skill-slot .sk-name { font-size: 12.5px; font-weight: bold; line-height: 1.15; display: block; }
+.skill-slot .sk-cost { font-size: 10.5px; color: #b4f5a6; display: block; margin-top: 1px; }
+
+/* ================= 5. 右下角：方案 C 回合肩章 ＋ 清晰行動指引與圓形調息鈕 ================= */
+.hud-botright-wrap {
+  position: absolute;
+  bottom: 14px; right: 16px;
+  display: flex; flex-direction: column; align-items: flex-end;
+  z-index: 12;
+}
+.turn-shoulder {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-right: 10px; margin-bottom: -3px; position: relative; z-index: 2;
+  padding: 4px 12px 5px 14px;
+  background: linear-gradient(180deg, #754b2c 0%, #52331c 100%);
+  border: 2.5px solid var(--wood-rim);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  font-size: 14px; font-weight: bold; color: #f7e3c3;
+}
+.turn-num-box {
+  background: #2b4752; border: 1.5px solid #9ecbd9;
+  color: #fff; border-radius: 5px; padding: 1px 9px; font-size: 14px;
+}
+.hud-botright {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px;
+  max-width: 470px;
+}
+.status-tip {
+  font-size: 13.5px; color: #fff4de; line-height: 1.38;
+  min-width: 195px; max-width: 245px;
+}
+.br-sq-btn {
+  width: 56px; height: 56px;
+  border-radius: 9px;
+  border: 2px solid #deb47c;
+  font-family: inherit; font-size: 12px; font-weight: bold; color: #fff6e6;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  cursor: pointer; flex-shrink: 0;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 4px 8px rgba(0,0,0,0.45);
+}
+.br-sq-btn.red { background: linear-gradient(180deg, #b84b39 0%, #7d2c20 100%); }
+.br-sq-btn.blue { background: linear-gradient(180deg, #437c8a 0%, #28515c 100%); }
+.br-sq-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+
+.round-play-btn {
+  width: 64px; height: 64px; border-radius: 50%;
+  border: 3.5px solid #d4b07b;
+  background: radial-gradient(circle at 35% 30%, #6ec4a3 0%, #357d66 68%, #235746 100%);
+  color: #fff; font-family: inherit; font-weight: bold; font-size: 13px; line-height: 1.15;
+  cursor: pointer; flex-shrink: 0;
+  box-shadow: inset 0 0 0 2px #1c4739, 0 5px 12px rgba(0,0,0,0.52);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.round-play-btn:hover { filter: brightness(1.1); transform: scale(1.03); }
+
+/* ================= 宣紙書卷彈窗（交鋒對決／點亮石碑／迷霧慎思／戰前抉擇／模擬卷） ================= */
+.page-shell {
+  max-width: 960px; margin: 0 auto; padding: 20px 16px 36px;
+}
+.scroll-card {
+  background: linear-gradient(180deg, var(--parchment) 0%, var(--parchment-2) 100%);
+  color: var(--ink);
+  border: 3px solid var(--wood-rim);
+  border-radius: 13px;
+  box-shadow: 0 14px 36px rgba(0,0,0,0.65), inset 0 0 0 2px #8c6538;
+  padding: 18px 22px;
+}
+
+.modal-back {
+  position: fixed; inset: 0; background: rgba(16,12,9,0.68);
+  backdrop-filter: blur(2px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px; z-index: 60;
+}
+.modal { max-width: 730px; width: 100%; max-height: 90vh; overflow: auto; }
+
+.clash-header {
+  display: flex; align-items: center; gap: 14px;
+  background: rgba(90,56,32,0.1);
+  border: 1.5px solid #cbb389; border-radius: 10px;
+  padding: 10px 14px; margin-bottom: 12px;
+}
+.clash-header img { width: 68px; height: 68px; border-radius: 9px; border: 2.5px solid #7a5230; flex-shrink: 0; }
+
+.title-badge {
+  display: inline-block;
+  background: linear-gradient(180deg, #b83f32 0%, #82251b 100%);
+  color: #fff8eb; border: 1.5px solid var(--gold); border-radius: 6px;
+  padding: 3px 12px; font-size: 14.5px; font-weight: bold; margin-bottom: 8px;
+}
+.cq-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding: 8px 16px; margin: 4px;
+  border: 2px solid var(--gold); border-radius: 8px;
+  background: linear-gradient(180deg, #c44735 0%, #8a2b1f 100%);
+  color: #fff9ef; font-family: inherit; font-size: 16px; font-weight: bold;
+  cursor: pointer; box-shadow: 0 3px 0 #521710; text-align: center;
+}
+.cq-btn:hover:not(:disabled) { filter: brightness(1.08); }
+.cq-btn.jade { background: linear-gradient(180deg, #439a80 0%, #276654 100%); border-color: #a9e3cf; box-shadow: 0 3px 0 #174034; }
+.cq-btn.secondary { background: linear-gradient(180deg, #6e523d 0%, #4e3828 100%); border-color: var(--wood-rim); box-shadow: 0 3px 0 #2b1d13; }
+.cq-btn.light { background: linear-gradient(180deg, #fffdf7 0%, #eadbc0 100%); color: var(--ink); border-color: #9e7744; box-shadow: 0 2px 0 #8a6428; }
+.cq-btn.small { min-height: 38px; padding: 6px 13px; font-size: 14.5px; }
+.cq-btn.block { display: flex; width: calc(100% - 8px); text-align: left; justify-content: flex-start; }
+.cq-btn.correct { background: #368753 !important; color: #fff !important; border-color: #a7ebb9 !important; }
+.cq-btn.wrong { background: #7a5e57 !important; color: #eee !important; border-color: #bda39c !important; }
+.cq-btn:disabled { opacity: .52; cursor: not-allowed; }
+
+.center { text-align: center; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.row.center { justify-content: center; }
+.muted { color: var(--ink-soft); }
+.small { font-size: 14.5px; }
+.classical { font-family: var(--serif); font-size: 21px; line-height: 1.7; color: var(--ink); }
+.classical .dot { color: #9c241b; border-bottom: 2px dotted #c43e35; cursor: pointer; padding: 0 2px; }
+
+input.cq-input, select.cq-input, textarea.cq-input {
+  width: 100%; font-family: inherit; font-size: 16px; padding: 8px 11px;
+  border: 2px solid #997243; border-radius: 7px; background: #fffdf9; color: var(--ink);
+}
+textarea.cq-input { min-height: 80px; resize: vertical; }
+.q-card { background: #fffbf2; color: var(--ink); border: 1.5px solid #d4bf96; border-radius: 9px; padding: 11px 14px; margin: 8px 0; }
+.q-card.ok { border-left: 6px solid #368753; background: #eef8f1; }
+.q-card.err { border-left: 6px solid #c43e35; background: #fdf1ef; }
+.tag { display: inline-block; font-size: 12.5px; padding: 2px 8px; border-radius: 4px; background: #e8d5ae; color: var(--ink); font-weight: bold; }
+.tag.jade { background: #cde8de; color: #1f5443; }
+.voc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 10px; margin: 10px 0; }
+.voc-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.voc-chip { font-size: 13.5px; padding: 2px 8px; background: #fff; border: 1.5px solid #997243; border-radius: 5px; cursor: pointer; color: var(--ink); }
+.tb-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin: 8px 0; }
+.tb-part { padding: 8px; background: #f6ecd5; border: 1.5px solid #cbb282; border-radius: 6px; }
+.tb-preview { padding: 8px 12px; background: #fff6db; border: 2px solid #b88754; border-radius: 6px; margin: 8px 0; font-size: 17px; }
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+  background: #2b1d13; color: var(--gold); border: 2px solid var(--gold);
+  border-radius: 8px; padding: 9px 18px; font-size: 15.5px; z-index: 95;
+  box-shadow: 0 8px 22px rgba(0,0,0,0.55);
+}
+
+/* ================= 漸進解鎖戰技：鎖頭遮罩與解鎖光效 ================= */
+.skill-slot { position: relative; overflow: hidden; }
+.skill-slot.locked {
+  opacity: 0.78 !important;
+  filter: none !important;
+  border-color: #7d5b3b !important;
+  cursor: pointer;
+}
+.skill-slot.locked img.sk-main-ic { filter: grayscale(0.85) brightness(0.45); }
+.sk-lock-badge {
+  position: absolute; top: 7px; left: 50%; transform: translateX(-50%);
+  width: 26px; height: 26px; pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.75));
+}
+.skill-slot.locked .sk-cost { color: #ffd584; font-weight: bold; }
+
+/* ================= 方案 C 獨立對戰畫面（Battle Screen） ================= */
+.battle-overlay {
+  position: fixed; inset: 0; z-index: 70;
+  background: radial-gradient(ellipse at 50% 38%, rgba(44,35,30,0.92) 0%, rgba(16,12,10,0.96) 100%);
+  backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 12px;
+  animation: btFadeIn .22s ease-out;
+}
+@keyframes btFadeIn { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+
+.battle-shell {
+  width: min(1060px, 98vw);
+  max-height: 96vh;
+  overflow-y: auto;
+  padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 11px;
+}
+
+/* 頂部雙方血量與狀態橫幅 */
+.battle-topbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center; gap: 14px;
+  background: rgba(34,20,11,0.72);
+  border: 2px solid #ad7e49; border-radius: 10px;
+  padding: 9px 14px;
+}
+.bt-side-info { display: flex; align-items: center; gap: 10px; }
+.bt-side-info.right { flex-direction: row-reverse; text-align: right; }
+.bt-mini-av { width: 52px; height: 52px; border-radius: 8px; border: 2px solid var(--wood-rim); flex-shrink: 0; }
+.bt-vs-pill {
+  background: linear-gradient(180deg, #a8372b 0%, #691b14 100%);
+  border: 2px solid var(--gold); border-radius: 20px;
+  padding: 4px 16px; text-align: center;
+  color: #fff6dc; font-weight: bold; font-size: 14px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.5);
+}
+.enemy-hp-wrap {
+  width: 100%; height: 18px;
+  background: #291111; border: 2px solid #c97f65; border-radius: 6px;
+  overflow: hidden; position: relative; margin-top: 4px;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.7);
+}
+.enemy-hp-fill {
+  height: 100%;
+  background: linear-gradient(180deg, #ff766b 0%, #d9362b 55%, #991b14 100%);
+  transition: width .35s cubic-bezier(.22,.8,.32,1);
+}
+.enemy-hp-txt {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: bold; color: #fff; text-shadow: 0 1px 3px #000;
+}
+
+/* 中央 2.5D 石殿對戰舞台 */
+.battle-stage {
+  position: relative;
+  height: 228px;
+  border-radius: 12px;
+  border: 2.5px solid #b5844e;
+  background:
+    radial-gradient(circle at 24% 62%, rgba(110,210,180,0.18) 0%, transparent 45%),
+    radial-gradient(circle at 76% 62%, rgba(215,38,62,0.26) 0%, transparent 48%),
+    linear-gradient(180deg, #2b2420 0%, #463c35 62%, #2f2823 100%);
+  overflow: hidden;
+  box-shadow: inset 0 0 36px rgba(0,0,0,0.65);
+}
+/* 背景古殿回紋石柱裝飾 */
+.battle-stage::before {
+  content: "";
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(90deg, rgba(255,220,160,0.05) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(255,220,160,0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+}
+
+.bt-fighter {
+  position: absolute; bottom: 10px;
+  width: 230px; height: 205px;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+}
+.bt-fighter.player { left: 7%; }
+.bt-fighter.enemy { right: 7%; }
+
+.bt-pedestal {
+  width: 205px; height: 86px;
+  position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+  pointer-events: none;
+}
+.bt-sprite-wrap {
+  position: relative; z-index: 3; margin-bottom: 34px;
+  display: flex; align-items: flex-end; gap: 2px;
+  transition: transform .22s ease;
+}
+.bt-sprite {
+  width: 118px; height: 140px;
+  filter: drop-shadow(0 8px 10px rgba(0,0,0,0.55));
+  animation: btIdle 2.4s ease-in-out infinite;
+}
+.bt-ally-sprite {
+  width: 86px; height: 102px; margin-left: -18px; margin-bottom: 6px;
+  filter: drop-shadow(0 6px 8px rgba(0,0,0,0.5));
+}
+.bt-fighter.enemy .bt-sprite { transform: scaleX(-1); animation: btIdleFlip 2.4s ease-in-out infinite; }
+
+@keyframes btIdle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes btIdleFlip { 0%, 100% { transform: scaleX(-1) translateY(0); } 50% { transform: scaleX(-1) translateY(-4px); } }
+
+.lunge-right { animation: animLungeR .36s ease !important; }
+@keyframes animLungeR { 0% { transform: translateX(0); } 45% { transform: translateX(68px) scale(1.06); } 100% { transform: translateX(0); } }
+.lunge-left { animation: animLungeL .36s ease !important; }
+@keyframes animLungeL { 0% { transform: translateX(0); } 45% { transform: translateX(-68px) scale(1.06); } 100% { transform: translateX(0); } }
+.hit-shake { animation: animHit .38s ease !important; }
+@keyframes animHit {
+  0%, 100% { transform: translateX(0); filter: brightness(1); }
+  20% { transform: translateX(12px); filter: brightness(2.2) saturate(1.8); }
+  45% { transform: translateX(-10px); filter: brightness(1.8); }
+  70% { transform: translateX(8px); }
+}
+
+/* 心魔挑釁對話氣泡 */
+.bt-taunt-bubble {
+  position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+  max-width: 430px; width: 44%;
+  background: rgba(252,243,225,0.95); color: var(--ink);
+  border: 2px solid #9e6b3b; border-radius: 10px;
+  padding: 8px 13px; font-size: 13.5px; line-height: 1.42;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.45);
+  z-index: 5;
+}
+
+/* 劍氣／天光作弊特效與跳字傷害 */
+.fx-slash {
+  position: absolute; top: 44%; left: 26%;
+  width: 140px; height: 48px;
+  background: radial-gradient(ellipse at 65% 50%, #fffbe0 0%, #ffd54f 48%, rgba(255,160,0,0) 75%);
+  border-radius: 50%;
+  pointer-events: none; z-index: 8;
+  animation: slashFly .42s ease-out forwards;
+}
+@keyframes slashFly {
+  0% { left: 24%; opacity: 0.95; transform: scale(0.7) rotate(-8deg); }
+  100% { left: 66%; opacity: 0; transform: scale(1.45) rotate(6deg); }
+}
+.fx-heaven {
+  position: absolute; top: 0; right: 11%;
+  width: 126px; height: 100%;
+  background: linear-gradient(90deg, rgba(255,230,120,0) 0%, rgba(255,246,185,0.95) 50%, rgba(255,230,120,0) 100%);
+  pointer-events: none; z-index: 9;
+  animation: heavenDrop .62s ease-out forwards;
+}
+@keyframes heavenDrop {
+  0% { opacity: 0; transform: scaleX(0.2); }
+  30% { opacity: 1; transform: scaleX(1.25); }
+  100% { opacity: 0; transform: scaleX(0.5); }
+}
+.dmg-pop {
+  position: absolute; z-index: 12;
+  font-size: 26px; font-weight: 900;
+  color: #ffe45e;
+  text-shadow: 0 2px 0 #59160c, 0 0 12px rgba(255,120,30,0.9);
+  pointer-events: none;
+  animation: popUp .88s ease-out forwards;
+}
+.dmg-pop.player-hit { color: #ff8a80; }
+.dmg-pop.heal { color: #8af7c4; text-shadow: 0 2px 0 #11422c; }
+@keyframes popUp {
+  0% { opacity: 1; transform: translateY(0) scale(0.8); }
+  30% { transform: translateY(-20px) scale(1.15); }
+  100% { opacity: 0; transform: translateY(-48px) scale(1); }
+}
+
+/* 下半部：左「普通學科攻擊」＋右「作弊對戰秘技」雙欄操作台 */
+.battle-deck {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 12px;
+  align-items: stretch;
+}
+.bt-q-panel {
+  padding: 13px 16px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.bt-skill-panel {
+  background: rgba(38,22,12,0.82);
+  border: 2px solid #b5844e; border-radius: 11px;
+  padding: 11px 12px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.bt-skill-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px;
+}
+.bt-sk-btn {
+  position: relative;
+  display: flex; align-items: center; gap: 8px;
+  background: linear-gradient(180deg, #57361f 0%, #331e10 100%);
+  border: 2px solid #cfa068; border-radius: 9px;
+  padding: 7px 8px; color: #fff6e3; font-family: inherit; text-align: left;
+  cursor: pointer; transition: transform .12s, filter .15s, border-color .15s;
+}
+.bt-sk-btn:hover:not(:disabled):not(.locked) { filter: brightness(1.15); transform: translateY(-1px); border-color: var(--gold); }
+.bt-sk-btn:disabled { opacity: 0.48; cursor: not-allowed; filter: grayscale(0.35); }
+.bt-sk-btn.locked { border-color: #705238; background: #2b1b10; opacity: 0.82; }
+.bt-sk-btn img.sk-ic { width: 42px; height: 42px; border-radius: 7px; flex-shrink: 0; border: 1.5px solid rgba(255,220,155,0.45); }
+.bt-sk-btn.locked img.sk-ic { filter: grayscale(0.9) brightness(0.42); }
+.bt-sk-btn .lk-ov { position: absolute; left: 17px; top: 15px; width: 22px; height: 22px; pointer-events: none; }
+.bt-sk-meta { flex: 1; min-width: 0; }
+.bt-sk-title { font-size: 13px; font-weight: bold; color: #ffe79e; line-height: 1.2; }
+.bt-sk-desc { font-size: 11px; color: #e8d5b7; line-height: 1.25; margin-top: 2px; }
+.bt-sk-cost { font-size: 11px; font-weight: bold; color: #a7f299; margin-top: 2px; }
+.bt-sk-btn.locked .bt-sk-cost { color: #ffd07a; }
+
+@media (max-width: 960px) {
+  .stage-viewport { flex-direction: column; height: auto; min-height: 100vh; padding: 8px; gap: 6px; }
+  .hud-topleft-wrap, .hud-topcenter, .hud-topright-wrap, .hud-botleft-wrap, .hud-botright-wrap {
+    position: static; transform: none; width: 100%; max-width: none; align-items: stretch;
+  }
+  .hud-botright { max-width: none; justify-content: space-between; }
+  .stage-viewport canvas.iso-cv { width: 100%; margin: 2px 0; }
+  .battle-topbar { grid-template-columns: 1fr; gap: 8px; }
+  .battle-deck { grid-template-columns: 1fr; }
+  .bt-taunt-bubble { width: 88%; font-size: 12.5px; }
+}
+
+
+</style>
+</head><body><div id="app"></div>
+<script>/* ===== data/config.js ===== */
+/* =====================================================================
+   《春秋問道戰棋》開啟密碼設定區（老師可隨時打開 HTML 檔修改此處）
+   ---------------------------------------------------------------------
+   更新開啟密碼方法（二選一）：
+   方法 A（最快捷）：直接把下方 newPassword 改為新密碼，例如：
+                     newPassword: "lpy2027",
+   方法 B（加密隱藏）：在「老師設定 → 更新開啟密碼」輸入新密碼，
+                     複製產生的密文貼到下方 accessHash 引號內，並保持 newPassword: ""。
+   （若兩項均留空 ""，則免密碼進入。）
+   ===================================================================== */
+window.GAME_ACCESS = {
+  newPassword: "",
+  accessHash: "6da5d441"
+};
+
+window.hashAccessCode = function (str) {
+  var h = 2166136261 >>> 0;
+  var s = 'benxin_salt_' + String(str || '').trim();
+  for (var i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return ('00000000' + (h >>> 0).toString(16)).slice(-8);
+};
+
+window.verifyAccessCode = function (input) {
+  var cfg = window.GAME_ACCESS || {};
+  var plain = String(cfg.newPassword || '').trim();
+  if (plain) return String(input || '').trim() === plain;
+  if (!cfg.accessHash) return true;
+  return window.hashAccessCode(input) === String(cfg.accessHash).trim().toLowerCase();
+};
+
+</script>
+<script>/* ===== data/text.js ===== */
+/* 《春秋問道戰棋》— 《論仁、論孝、論君子》完整十六章經卷、權威注釋、互動填空16詞庫及4句點詞組句語譯 */
+window.CQ_DATA = window.CQ_DATA || {};
+
+CQ_DATA.passages = [
+  {
+    sec: '【論仁】（四章）',
+    items: [
+      { id: 'r1', src: '《里仁》第四', text: '子曰：「不仁者，不可以久處約，不可以長處樂。仁者安仁，知者利仁。」', dots: ['約', '知', '利'] },
+      { id: 'r2', src: '《里仁》第四', text: '子曰：「富與貴，是人之所欲也；不以其道得之，不處也。貧與賤，是人之所惡也；不以其道得之，不去也。君子去仁，惡乎成名？君子無終食之間違仁，造次必於是，顛沛必於是。」', dots: ['處', '去', '惡', '違（仁）', '造次', '顛沛'] },
+      { id: 'r3', src: '《顏淵》第十二', text: '顏淵問仁。子曰：「克己復禮為仁。一日克己復禮，天下歸仁焉。為仁由己，而由人乎哉？」顏淵曰：「請問其目。」子曰：「非禮勿視，非禮勿聽，非禮勿言，非禮勿動。」顏淵曰：「回雖不敏，請事斯語矣。」', dots: ['克己復禮', '目', '事'] },
+      { id: 'r4', src: '《衞靈公》第十五', text: '子曰：「志士仁人，無求生以害仁，有殺身以成仁。」', dots: [] }
+    ]
+  },
+  {
+    sec: '【論孝】（四章）',
+    items: [
+      { id: 'x1', src: '《為政》第二', text: '孟懿子問孝。子曰：「無違。」樊遲御，子告之曰：「孟孫問孝於我，我對曰，無違。」樊遲曰：「何謂也？」子曰：「生，事之以禮；死，葬之以禮，祭之以禮。」', dots: ['無違', '御'] },
+      { id: 'x2', src: '《為政》第二', text: '子游問孝。子曰：「今之孝者，是謂能養。至於犬馬，皆能有養；不敬，何以別乎！」', dots: ['能養', '有養'] },
+      { id: 'x3', src: '《里仁》第四', text: '子曰：「事父母幾諫，見志不從，又敬不違，勞而不怨。」', dots: ['幾', '違（孝）', '勞'] },
+      { id: 'x4', src: '《里仁》第四', text: '子曰：「父母之年，不可不知也。一則以喜，一則以懼。」', dots: [] }
+    ]
+  },
+  {
+    sec: '【論君子】（八章）',
+    items: [
+      { id: 'j1', src: '《學而》第一', text: '子曰：「君子不重則不威；學則不固。主忠信。無友不如己者。過則勿憚改。」', dots: ['重', '固', '憚'] },
+      { id: 'j2', src: '《述而》第七', text: '子曰：「君子坦蕩蕩，小人長戚戚。」', dots: ['坦蕩蕩', '長戚戚'] },
+      { id: 'j3', src: '《顏淵》第十二', text: '司馬牛問君子。子曰：「君子不憂不懼。」曰：「不憂不懼，斯謂之君子已乎？」子曰：「內省不疚，夫何憂何懼？」', dots: ['內省不疚'] },
+      { id: 'j4', src: '《顏淵》第十二', text: '子曰：「君子成人之美，不成人之惡。小人反是。」', dots: [] },
+      { id: 'j5', src: '《憲問》第十四', text: '子曰：「君子恥其言而過其行。」', dots: ['行'] },
+      { id: 'j6', src: '《衞靈公》第十五', text: '子曰：「君子義以為質，禮以行之，孫以出之，信以成之。君子哉！」', dots: ['質', '孫'] },
+      { id: 'j7', src: '《衞靈公》第十五', text: '子曰：「君子病無能焉，不病人之不己知也。」', dots: ['病'] },
+      { id: 'j8', src: '《衞靈公》第十五', text: '子曰：「君子求諸己，小人求諸人。」', dots: ['諸'] }
+    ]
+  }
+];
+
+CQ_DATA.notes = {
+  '約': '窮困、貧困。（不可以久處約：不可以長久地居於窮困之中。）',
+  '知': '通「智」[zi3]。（知者利仁：聰明的人認識到仁德對他有長遠而巨大的利益，於是實行仁德。）',
+  '利': '利用。',
+  '處': '接受。（不以其道得之，不處也。）',
+  '去': '捨棄 [heoi2]。（貧與賤……不去也；君子去仁。）',
+  '惡': '怎麼、如何，疑問代詞 [wu1]。（惡乎成名？）',
+  '違（仁）': '離開、違背。（君子無終食之間違仁。）',
+  '造次': '倉卒匆忙 [cou3]。（造次必於是。）',
+  '顛沛': '困頓挫折、流離失所。（顛沛必於是。）',
+  '克己復禮': '抑制自己，使言語行動都合於禮，就是仁德。復：回復、回歸。',
+  '目': '綱目、條目、要目。（請問其目。）',
+  '事': '實踐。（請事斯語矣：請讓我實踐你這說話。）',
+  '無違': '不要違背禮節。（生事之以禮；死葬之以禮，祭之以禮。）',
+  '御': '驅車。（樊遲御：樊遲替孔子驅車。）',
+  '能養': '供養 [joeng6]。（今之孝者，是謂能養。）',
+  '有養': '飼養 [joeng5]。（至於犬馬，皆能有養。）',
+  '幾': '輕微、婉轉 [gei1]。（事父母幾諫：委婉地勸止。）',
+  '違（孝）': '觸忤、冒犯、違反。（又敬不違：仍然恭敬地不冒犯他們。）',
+  '勞': '擔憂。（勞而不怨：雖然擔憂，但不抱怨。）',
+  '重': '莊重。（君子不重則不威：不莊重就沒有威儀。）',
+  '固': '有「鞏固」、「固陋」兩解：一、所學不會牢固；二、學了就不會閉塞淺陋。',
+  '憚': '害怕、畏懼 [daan6]。（過則勿憚改。）',
+  '坦蕩蕩': '心胸舒坦寬廣。',
+  '長戚戚': '經常局促憂愁。',
+  '內省不疚': '自己問心無愧。',
+  '行': '行為、行事。（恥其言而過其行：以說得多做得少為恥。）',
+  '質': '本質。（義以為質：以合宜／義為原則、本質。）',
+  '孫': '通「遜」，謙遜。（孫以出之：用謙遜的言語說出它。）',
+  '病': '憂慮、擔心；也可解作慚愧、抱怨。',
+  '諸': '「之於」的合音，介詞。（求諸己：要求自己。）'
+};
+
+CQ_DATA.authorInfo = '孔子（前551–前479），名丘，字仲尼，春秋魯國人，儒家創始人，主張仁愛、禮樂與因材施教。《論語》為語錄體散文，以記言為主，各章短小獨立、語言精練、含義深遠（學者楊伯峻推斷由曾參弟子編定）。篇中善用對偶、反問、排比、對比及「領語式結構」（先引出關鍵詞如「克己復禮」「無違」，再加闡述）。';
+
+/* 16 個互動填空重點字詞（高難度平衡選項） */
+CQ_DATA.vocab16 = [
+  { n: 1, w: '約', s: '不仁者，不可以久處【約】', std: '窮困、貧困', accept: ['窮困', '貧困', '貧窮'], bank: ['窮困、貧困', '簡約、節省', '約束、限制', '盟約、約定'] },
+  { n: 2, w: '處', s: '不以其道得之，不【處】也', std: '接受', accept: ['接受', '居處', '安處'], bank: ['接受', '處置', '懲處', '相處'] },
+  { n: 3, w: '去', s: '君子【去】仁，惡乎成名', std: '捨棄', accept: ['捨棄', '拋棄', '離開', '放棄'], bank: ['捨棄', '前往', '過去', '除去'] },
+  { n: 4, w: '惡', s: '君子去仁，【惡】乎成名', std: '怎麼、如何', accept: ['怎麼', '如何', '怎樣', '何處'], bank: ['怎麼、如何', '憎厭、討厭', '罪惡、過失', '羞愧、慚愧'] },
+  { n: 5, w: '造次', s: '【造次】必於是', std: '倉卒匆忙', accept: ['倉卒', '匆忙', '倉促', '急迫'], bank: ['倉卒匆忙', '初次造訪', '草率敷衍', '次序井然'] },
+  { n: 6, w: '克己復禮', s: '【克己復禮】為仁', std: '抑制自己，使言語行動都合於禮', accept: ['抑制自己', '克制自己', '合於禮', '合乎禮'], bank: ['抑制自己，使言行合於禮', '戰勝敵人，恢復舊日禮法', '嚴守規矩，重複演練禮儀', '減省開支，依禮節約度日'] },
+  { n: 7, w: '目', s: '顏淵曰：「請問其【目】。」', std: '綱目、條目、要目', accept: ['綱目', '條目', '要目', '細目'], bank: ['綱目、條目', '目標、目的', '眼光、見識', '名目、稱號'] },
+  { n: 8, w: '無違', s: '孟懿子問孝。子曰：「【無違】。」', std: '不要違背禮節', accept: ['不要違背禮節', '不違背禮', '不違禮'], bank: ['不要違背禮節', '不要違逆父母意願', '不要離開父母身邊', '不要違背內心良知'] },
+  { n: 9, w: '幾', s: '事父母【幾】諫', std: '輕微、婉轉', accept: ['輕微', '婉轉', '委婉', '微婉'], bank: ['輕微、婉轉', '幾次、屢次', '幾乎、將近', '暗中、私下'] },
+  { n: 10, w: '違', s: '見志不從，又敬不【違】', std: '觸忤、冒犯、違反', accept: ['觸忤', '冒犯', '違反', '違逆'], bank: ['觸忤、冒犯', '離開、離去', '遺忘、疏忽', '逃避、迴避'] },
+  { n: 11, w: '勞', s: '又敬不違，【勞】而不怨', std: '擔憂（憂勞）', accept: ['擔憂', '憂勞', '勞苦', '憂慮'], bank: ['擔憂', '功勞', '慰勞', '辛勤'] },
+  { n: 12, w: '重', s: '君子不【重】則不威', std: '莊重', accept: ['莊重', '穩重', '厚重'], bank: ['莊重', '重視', '沉重', '貴重'] },
+  { n: 13, w: '憚', s: '過則勿【憚】改', std: '害怕、畏懼', accept: ['害怕', '畏懼', '怕'], bank: ['害怕、畏懼', '厭煩、倦怠', '拖延、推遲', '猶豫、遲疑'] },
+  { n: 14, w: '質', s: '君子義以為【質】', std: '本質、基礎（原則）', accept: ['本質', '基礎', '原則', '根本'], bank: ['本質、原則', '質問、查問', '樸實、質樸', '憑證、抵押'] },
+  { n: 15, w: '孫', s: '【孫】以出之，信以成之', std: '通「遜」，謙遜', accept: ['謙遜', '遜', '恭順'], bank: ['通「遜」，謙遜', '子孫、後代', '順從、服從', '和緩、緩慢'] },
+  { n: 16, w: '病', s: '君子【病】無能焉', std: '憂慮、擔心（慚愧）', accept: ['憂慮', '擔心', '慚愧', '抱怨'], bank: ['憂慮、慚愧', '生病、患病', '弊病、過失', '憎恨、厭惡'] }
+];
+
+/* 4 句點詞組句自動批改（對齊校本工作紙評分點） */
+CQ_DATA.translateBuild = [
+  {
+    id: 'tb1', src: '語譯題 1（3分）',
+    q: '富與貴，是人之所欲也；不以其道得之，不處也。',
+    ref: '富有和顯貴（1分），這是人人盼望的（1分）；不用正當的方法得到它，君子不接受（1分）。',
+    parts: [
+      { label: '富與貴', opts: ['富有和顯貴，', '財富與權勢，', '豐衣與足食，'], ans: 0 },
+      { label: '是人之所欲也', opts: ['這是人人盼望的；', '這是君子追求的；', '這是世俗貪圖的；'], ans: 0 },
+      { label: '不以其道得之，不處也', opts: ['不用正當的方法得到它，便不接受。', '不循仁道而獲得它，便不願相處。', '不依禮儀而擁有它，便不能久居。'], ans: 0 }
+    ]
+  },
+  {
+    id: 'tb2', src: '語譯題 2（3分）',
+    q: '君子成人之美，不成人之惡。小人反是。',
+    ref: '君子成全別人做好事（1分），不幫助／促成別人做壞事（1分）。小人與此相反（1分）。',
+    parts: [
+      { label: '君子成人之美', opts: ['君子成全別人做好事，', '君子讚美別人的長處，', '君子成就他人的美名，'], ans: 0 },
+      { label: '不成人之惡', opts: ['不促成別人做壞事。', '不指摘別人的過錯。', '不容忍他人的惡行。'], ans: 0 },
+      { label: '小人反是', opts: ['小人與此相反。', '小人反對這點。', '小人反躬自省。'], ans: 0 }
+    ]
+  },
+  {
+    id: 'tb3', src: '語譯題 3（4分）',
+    q: '事父母幾諫，見志不從，又敬不違，勞而不怨。',
+    ref: '侍奉父母，要委婉地規勸他們（1分）；看到意見不被接納（1分），仍恭敬不冒犯他們（1分），雖擔憂而不抱怨（1分）。',
+    parts: [
+      { label: '事父母幾諫', opts: ['侍奉父母，要委婉地規勸，', '侍奉父母，須屢次力諫，', '侍奉父母，應私下直言，'], ans: 0 },
+      { label: '見志不從', opts: ['看到意見沒被接納，', '見到父母志向不合，', '看見心意難以順從，'], ans: 0 },
+      { label: '又敬不違', opts: ['仍然恭敬而不冒犯，', '再次敬奉而不離開，', '更加尊敬而不違禮，'], ans: 0 },
+      { label: '勞而不怨', opts: ['雖然擔憂也不抱怨。', '即使有功也不自誇。', '儘管疲憊也不退縮。'], ans: 0 }
+    ]
+  },
+  {
+    id: 'tb4', src: '語譯題 4（4分）',
+    q: '君子義以為質，禮以行之，孫以出之，信以成之。',
+    ref: '君子以合宜／義為原則（1分），依禮節實行它（1分），用謙遜的言語說出它（1分），用誠實的態度完成它（1分）。',
+    parts: [
+      { label: '君子義以為質', opts: ['君子以合宜為原則，', '君子以仁義作質詢，', '君子視道義為樸質，'], ans: 0 },
+      { label: '禮以行之', opts: ['依照禮節去實行它，', '帶著禮品去推行它，', '以禮貌對待同行者，'], ans: 0 },
+      { label: '孫以出之', opts: ['用謙遜的言語說出它，', '藉後輩子孫傳揚它，', '以順從的態度表現它，'], ans: 0 },
+      { label: '信以成之', opts: ['用誠實的態度完成它。', '憑藉聲望去成就它。', '靠書信往來落實它。'], ans: 0 }
+    ]
+  }
+];
+
+</script>
+<script>/* ===== data/stages.js ===== */
+/* 《春秋問道戰棋》— 三篇六局：每一步棋盤互動皆直扣《論仁、論孝、論君子》權威與校本考點
+   四大棋盤學科聯動：
+   1. 篆印符磚（seals）：行經石道即時考核重點文言字詞，凝聚＋25 浩然氣
+   2. 暗紅迷霧（mistQuiz）：踏入紅霧觸發處境慎思題，答對當場淨化紅霧免傷並＋20 浩然氣
+   3. 紅甲心魔（enemies）：狹路正面論辯，以《論語》義理與修辭擊破心魔（＋35 浩然氣）
+   4. 金色石碑（targets）：點亮核心章旨、領語結構與君子小人對比銘文，開啟通關大門 */
+window.CQ_DATA = window.CQ_DATA || {};
+
+CQ_DATA.stages = [
+  {
+    id: 'st1',
+    chapter: '第一篇・論仁',
+    name: '第一局：約與樂之境',
+    size: 6,
+    story: '你隨孔門遊學他鄉，連月貧困（「久處約」）。市集富商遞來一袋來歷不明的銀兩：「無人知曉，拿去擺脫貧賤吧！聰明人都懂為利益而行仁，何必死守？」',
+    choices: [
+      {
+        id: 'anren',
+        label: 'A. 仁者安仁：不以其道得之，不處也不去也',
+        effectDesc: '開局獲得 1 層【禮盾】與 45 點浩然氣。',
+        mod: { shield: 1, qi: 45, extraHazards: [] },
+        tag: '安仁守道'
+      },
+      {
+        id: 'liren',
+        label: 'B. 權宜行事：先收銀解困，日後再行善補過',
+        effectDesc: '開局獲得 65 點浩然氣，但場上多出 2 處「動搖紅霧」。',
+        mod: { shield: 0, qi: 65, extraHazards: [[5, 1], [4, 5]] },
+        tag: '權宜解困'
+      }
+    ],
+    goalShort: '點亮【安仁碑】與【造次碑】→ 踏入【仁門】',
+    start: [0, 3],
+    exit: [5, 3],
+    exitName: '仁門',
+    ordered: false,
+    walls: [[2, 1], [3, 1], [2, 4], [3, 4]],
+    hazards: [[3, 3], [0, 1]],
+    seals: [
+      { x: 0, y: 2, w: '處', s: '不以其道得之，不【處】也', opts: ['接受、享有', '處置、處理', '懲處、責罰', '相處、交往'], ans: 0 },
+      { x: 3, y: 0, w: '約', s: '不仁者，不可以久處【約】', opts: ['貧困、窮困', '盟約、誓言', '拘束、禮法', '簡省、節約'], ans: 0 },
+      { x: 0, y: 5, w: '顛沛', s: '造次必於是，【顛沛】必於是', opts: ['困頓挫折', '旅途奔波', '心神恍惚', '年老體衰'], ans: 0 }
+    ],
+    mistQuiz: [
+      {
+        q: '身處暗紅困頓之境，為何孔子斷言「不仁者，不可以久處約，不可以長處樂」？',
+        opts: [
+          '久處窮困易為非作歹求脫困，長處安樂易驕奢淫逸而忘禮義',
+          '久處窮困會令身體虛弱多病，長處安樂會令親友心生妒忌',
+          '不仁者天生缺乏謀生技能，無論處於順境逆境都會迅速破產',
+          '不仁者不願與鄰里往來互助，因此在貧困與安樂中皆感孤獨'
+        ],
+        ans: 0,
+        exp: '不仁者缺乏仁德定力，久處窮困易不擇手段，長處安樂則易驕奢放縱。'
+      },
+      {
+        q: '若有人在倉卒危急（「造次」）之際為求自保而違背仁道，這違反了《論仁》哪一教誨？',
+        opts: [
+          '君子無終食之間違仁，即使在倉卒匆忙之時亦必定堅守仁德',
+          '君子只需在公開場合行仁，危急私下之時可以暫時擱置原則',
+          '智者利仁高於仁者安仁，故危急時應先計算利害再決定去留',
+          '不仁者只要事後捐資補償，便可消除造次違仁所帶來的過失'
+        ],
+        ans: 0,
+        exp: '「君子無終食之間違仁，造次必於是，顛沛必於是」，任何時刻皆不可背離仁德。'
+      }
+    ],
+    targets: [
+      {
+        x: 4, y: 0, label: '安仁碑',
+        quote: '不仁者，不可以久處約，不可以長處樂。仁者安仁，知者利仁。',
+        q: '關於「安仁」與「利仁」的分別，以下哪一項分析最準確？',
+        opts: [
+          '仁者實行仁德便覺心安理得；智者因深知行仁有長遠利益而勉力行仁',
+          '仁者為求生活安穩而行仁德；智者善於借用仁義美名以牟取眼前私利',
+          '仁者受外在禮法約束而行仁；智者懂得隨機變通禮法以換取行事便利',
+          '仁者重視個人內心清靜無為；智者主張以功利賞罰取代傳統道德教化'
+        ],
+        ans: 0,
+        exp: '仁者本性與仁合一，行仁便心安；智者認識到仁德對己對人有長遠利益而自覺行仁。'
+      },
+      {
+        x: 1, y: 5, label: '造次碑',
+        quote: '君子無終食之間違仁，造次必於是，顛沛必於是。',
+        q: '孔子為何特別舉出「造次」和「顛沛」兩個時刻來強調君子不違仁？',
+        opts: [
+          '匆忙時最易疏忽平日恪守的禮法，困頓時最易為擺脫逆境而不擇手段',
+          '這兩個時刻最容易受到國君考核，直接決定士人能否晉升為朝廷重臣',
+          '因為君子在平日安樂時無須刻意修養，唯獨危難關頭才需要展現仁德',
+          '因為這兩個時刻往往有眾人圍觀監督，一旦失禮便會即時損害君子聲譽'
+        ],
+        ans: 0,
+        exp: '倉卒匆忙易失守禮法，困頓挫折易動搖本心，最能考驗真君子的仁德修養。'
+      }
+    ],
+    enemies: [
+      {
+        x: 2, y: 2, dx: 1, dy: 0, label: '不義財', stun: 0,
+        taunt: '「富與貴人人盼望，貧與賤人人憎惡！只要能發財脫貧，管它方法正不正當？」',
+        q: '以「不以其道得之，不處也」駁斥此心魔，「仁」與「道」的關係是甚麼？',
+        opts: [
+          '「仁」是內在最高修養，「道」是正當原則；取捨富貴貧賤必依道方為仁者',
+          '「道」高於「仁」，只要能維持生計，身處貧賤時可暫時放下仁德原則',
+          '「仁」專指待人寬厚，「道」專指朝廷律法，兩者在日常生活中互不相干',
+          '「道」指生財致富之術，懂得運用計謀擺脫貧賤才符合君子成名之道'
+        ],
+        ans: 0,
+        exp: '「道」指正當的方法與原則，仁者對富貴貧賤的取捨必定合乎正道。'
+      },
+      {
+        x: 4, y: 3, dx: 0, dy: -1, label: '棄仁者', stun: 0,
+        taunt: '「拋棄仁德又有甚麼關係？照樣可以博取君子的美名！」',
+        q: '孔子說「君子去仁，惡乎成名？」，句中「去」、「惡」二字解作甚麼？運用了何種修辭？',
+        opts: [
+          '去＝捨棄，惡＝怎麼；運用反問加強語氣，強調捨棄仁德便無法成就君子之名',
+          '去＝離開，惡＝憎厭；運用設問自問自答，說明君子向來厭惡虛浮的世俗名聲',
+          '去＝除去，惡＝罪惡；運用對比手法，指出君子必須除盡惡行方能留名後世',
+          '去＝前往，惡＝何處；運用誇飾手法，形容君子的仁德美名能傳遍天下四方'
+        ],
+        ans: 0,
+        exp: '「去」讀 [heoi2] 解捨棄；「惡」讀 [wu1] 解怎麼；全句以反問強調君子絕不可離仁。'
+      }
+    ]
+  },
+
+  {
+    id: 'st2',
+    chapter: '第一篇・論仁',
+    name: '第二局：克己與成仁',
+    size: 6,
+    story: '顏淵請教行仁的綱目，孔子答以「克己復禮」與「四勿」。如今危難當頭，有人勸你「先求活命，禮義仁德日後再補」，你如何立志？',
+    choices: [
+      {
+        id: 'keji',
+        label: 'A. 克己復禮、為仁由己：非禮之事決不視聽言動',
+        effectDesc: '開局生命上限＋1，並獲 50 點浩然氣！',
+        mod: { hpBonus: 1, qi: 50, extraHazards: [] },
+        tag: '克己復禮'
+      },
+      {
+        id: 'qiusheng',
+        label: 'B. 委曲求全：先順從私欲保命要緊',
+        effectDesc: '開局獲 1 層禮盾，但棋盤多出 2 處「私欲紅霧」。',
+        mod: { shield: 1, qi: 35, extraHazards: [[0, 0], [3, 5]] },
+        tag: '委曲求生'
+      }
+    ],
+    goalShort: '點亮【復禮碑】與【成仁碑】→ 踏入【成仁門】',
+    start: [0, 4],
+    exit: [5, 1],
+    exitName: '成仁門',
+    ordered: false,
+    walls: [[1, 2], [2, 2], [3, 3], [4, 3]],
+    hazards: [[2, 0], [5, 4]],
+    seals: [
+      { x: 0, y: 2, w: '克', s: '【克】己復禮為仁', opts: ['抑制、克制', '戰勝、攻克', '能夠、勝任', '刻苦、嚴苛'], ans: 0 },
+      { x: 2, y: 4, w: '歸', s: '一日克己復禮，天下【歸】仁焉', opts: ['稱讚、讚許', '歸還、返還', '歸順、臣服', '趨向、聚集'], ans: 0 },
+      { x: 4, y: 1, w: '事', s: '回雖不敏，請【事】斯語矣', opts: ['實踐、奉行', '侍奉、服事', '處理、事務', '背誦、記憶'], ans: 0 }
+    ],
+    mistQuiz: [
+      {
+        q: '紅霧中傳來誘惑：「行仁太難了，必須等世人全都守禮，我才能開始行仁！」孔子會如何反駁？',
+        opts: [
+          '為仁由己，而由人乎哉？實踐仁德全憑自己主動自覺，絕非依賴他人',
+          '無友不如己者，只要斷絕與世人往來，便能獨自在深山中修成仁德',
+          '民無信不立，必須先由朝廷頒佈嚴刑峻法，百姓才能被動實踐仁德',
+          '君子求諸人，應先督促身邊親友全數守禮，自己再跟隨眾人行仁'
+        ],
+        ans: 0,
+        exp: '「為仁由己，而由人乎哉！」以反問指出行仁的主動權完全在自己手中。'
+      },
+      {
+        q: '顏淵聽完「四勿」後回答：「回雖不敏，請事斯語矣。」這體現了怎樣的求學態度？',
+        opts: [
+          '自謙不聰敏而勇於身體力行，立志將老師的教誨落實於日常言行之中',
+          '坦承自己天資魯鈍無法理解，請求老師改用更淺白的語言重新解釋',
+          '認為四項戒條過於繁瑣嚴苛，希望先記誦條文日後再視情況決定行止',
+          '擔心自己無法獨力完成復禮，請求同門師兄弟在旁時刻監督提醒自己'
+        ],
+        ans: 0,
+        exp: '「不敏」是自謙之辭，「請事斯語」展現顏淵即知即行、篤實踐履的精神。'
+      }
+    ],
+    targets: [
+      {
+        x: 1, y: 0, label: '復禮碑',
+        quote: '顏淵問仁。子曰：「克己復禮為仁。」顏淵曰：「請問其目。」',
+        q: '此章運用了「領語式」結構，關於「克己復禮」、「目」及結構效果，哪項最準確？',
+        opts: [
+          '抑制自己使言行合禮；目＝綱目條目；先引總綱再列四勿使論述對象明確清晰',
+          '戰勝私心以恢復周禮；目＝人生目標；以層遞手法逐步推導出天下歸仁的結果',
+          '嚴格責備自己與他人；目＝觀察眼光；以比喻手法說明為仁須靠眾人合力監督',
+          '減省個人的物質享受；目＝禮法名稱；以對偶句式總結出四項祭祀的具體儀式'
+        ],
+        ans: 0,
+        exp: '「克己復禮」指抑制自己使言行合禮；「目」指條目；先標總綱再詳述四勿屬領語式結構。'
+      },
+      {
+        x: 4, y: 5, label: '成仁碑',
+        quote: '子曰：「志士仁人，無求生以害仁，有殺身以成仁。」',
+        q: '這句話在句法修辭與思想層次上有何特點？',
+        opts: [
+          '運用對偶與對比，凸顯成仁乃最高境界，必要時寧犧牲生命亦絕不損害仁德',
+          '運用設問與排比，說明只有奔赴沙場的武士才需要為成就仁德而犧牲性命',
+          '運用比喻與誇飾，勸勉世人輕視肉體生命、隨時以死來換取千古忠烈美名',
+          '運用反問與借代，指出保存個人性命與實踐仁德在任何處境下都必然對立'
+        ],
+        ans: 0,
+        exp: '「無求生以害仁，有殺身以成仁」對仗工整（對偶兼對比），揭示捨生取義成仁的最高層次。'
+      }
+    ],
+    enemies: [
+      {
+        x: 2, y: 1, dx: 1, dy: 0, label: '縱欲魔', stun: 0,
+        taunt: '「欲望乃是人的天性，更能推動人向前，根本不應該用『禮』去克制！」',
+        q: '面對「欲望乃天性不應克制」的說法，以下哪項最符合儒家「克己復禮」的立場？',
+        opts: [
+          '儒家不否定正當欲求，但過度私欲會令人迷失本性損人害己，故須以禮節制',
+          '儒家主張徹底滅絕人類一切生存與物質欲望，否則永遠無法達成天下歸仁',
+          '儒家認為實踐仁德須靠外力約束，故必須用嚴刑峻法全面禁絕百姓的欲望',
+          '儒家同意私欲無須克制，所謂復禮只是在公開祭祀場合做足表面禮儀工夫'
+        ],
+        ans: 0,
+        exp: '孔子亦言「富與貴，是人之所欲也」，儒家不否定正常欲求，但反對過度私欲違禮害仁。'
+      },
+      {
+        x: 3, y: 4, dx: -1, dy: 0, label: '違禮客', stun: 0,
+        taunt: '「偷看一眼、胡說一句又有誰知道？只要心裏善良，何必守那四條規矩！」',
+        q: '「非禮勿視，非禮勿聽，非禮勿言，非禮勿動」運用了何種修辭？與「克己」有何關係？',
+        opts: [
+          '運用排比增強氣勢；視聽言動涵蓋個人一切言行，是落實克己復禮的具體實踐條目',
+          '運用層遞由淺入深；指出「動」的罪過遠大於「視」，只需戒除行動失禮即可成仁',
+          '運用反問引發省思；說明只要閉目塞聽不與外界接觸，便能自然達到無欲無求之境',
+          '運用誇飾渲染氣氛；強調一般人根本不可能做到四勿，唯有聖人方能勉強實踐'
+        ],
+        ans: 0,
+        exp: '四句結構相同屬排比，全面涵蓋日常感官與言行，乃「克己復禮」的具體條目（「目」）。'
+      }
+    ]
+  },
+
+  {
+    id: 'st3',
+    chapter: '第二篇・論孝',
+    name: '第三局：養敬與無違',
+    size: 6,
+    story: '孟懿子與子游先後問孝，孔子分別答以「無違」及「不敬，何以別乎」。面對忙碌生活，你認為侍奉父母最核心的是甚麼？',
+    choices: [
+      {
+        id: 'jing',
+        label: 'A. 依禮事親、心懷敬意（生事葬祭皆以禮）',
+        effectDesc: '開局獲得 1 層【禮盾】與 45 點浩然氣。',
+        mod: { shield: 1, qi: 45, extraHazards: [] },
+        tag: '依禮敬親'
+      },
+      {
+        id: 'yang',
+        label: 'B. 只要衣食奉養豐足（能養），禮節從簡亦無妨',
+        effectDesc: '開局獲 65 點浩然氣，但場上多出 2 處「怠慢紅霧」。',
+        mod: { shield: 0, qi: 65, extraHazards: [[4, 0], [0, 5]] },
+        tag: '重養輕敬'
+      }
+    ],
+    goalShort: '點亮【無違碑】與【敬親碑】→ 踏入【孝堂】',
+    start: [0, 3],
+    exit: [5, 2],
+    exitName: '孝堂',
+    ordered: false,
+    walls: [[2, 1], [2, 2], [3, 4], [4, 4]],
+    hazards: [[0, 1], [5, 4]],
+    seals: [
+      { x: 1, y: 2, w: '御', s: '樊遲【御】，子告之曰', opts: ['駕馭車馬', '抵禦外敵', '宮廷侍衛', '治理政務'], ans: 0 },
+      { x: 0, y: 4, w: '是謂', s: '今之孝者，【是謂】能養', opts: ['這就叫做', '這是因為', '普遍認為', '應當稱為'], ans: 0 },
+      { x: 4, y: 2, w: '別', s: '不敬，何以【別】乎', opts: ['分別、區別', '離別、告別', '另外、別處', '挑選、鑑別'], ans: 0 }
+    ],
+    mistQuiz: [
+      {
+        q: '孟懿子問孝時孔子只答「無違」，為何卻在樊遲駕車時才補充「生事葬祭以禮」？',
+        opts: [
+          '借樊遲轉告孟懿子，針對魯國三家大夫僭越禮制之弊，委婉提醒事親葬祭不可違禮',
+          '因為孟懿子地位尊貴不便當面教導，而樊遲學識較淺必須用詳細白話反覆解說',
+          '因為孔子起初忘記詳述具體內容，事後在車上才忽然想起喪葬祭祀的三項禮節',
+          '因為「無違」本指絕對順從父母心意，對樊遲所說的「以禮」則是另一套不同標準'
+        ],
+        ans: 0,
+        exp: '孟孫氏等三家大夫當時常僭越周禮，孔子期盼樊遲轉告孟懿子，行孝須守禮節本分而無僭越。'
+      },
+      {
+        q: '「生，事之以禮；死，葬之以禮，祭之以禮」在人生時間軸上展現了怎樣的孝道觀？',
+        opts: [
+          '孝道貫穿父母生前侍奉與身後喪葬祭祀，始終以「禮」作為衡量言行的準則',
+          '父母身後喪葬祭祀的排場遠比生前侍奉重要，必須傾盡家財厚葬方顯孝心',
+          '只要在祭祀祖先時做足隆重儀式，父母在世時的日常起居可以隨意從簡',
+          '生前侍奉講求真情流露無須守禮，唯獨死後葬祭才需要嚴格依循古禮規範'
+        ],
+        ans: 0,
+        exp: '生事、死葬、祭祀涵蓋父母生前身後全過程，足見儒家孝道有始有終、一以禮貫之。'
+      }
+    ],
+    targets: [
+      {
+        x: 3, y: 0, label: '無違碑',
+        quote: '孟懿子問孝。子曰：「無違。」……「生，事之以禮；死，葬之以禮，祭之以禮。」',
+        q: '孔子所說的「無違」具體指甚麼？這是否合乎他對「仁」的理解？',
+        opts: [
+          '指生事、死葬、祭祀父母均依禮而行不違禮節；與「克己復禮為仁」的精神完全相通',
+          '指無論父母提出任何要求都絕對順從不違逆；因孝道高於禮法，故與克己復禮不同',
+          '指終身留在父母身邊不遠行遊學；這純屬家庭私德，與儒家「仁」的修養並無關聯',
+          '指行事不違背朝廷律法以免連累父母受罰；重點在於畏懼刑罰而非自覺遵守禮義'
+        ],
+        ans: 0,
+        exp: '「無違」即不違背禮節（依禮事親葬祭），與《論仁》「克己復禮為仁」約束言行合禮一脈相承。'
+      },
+      {
+        x: 2, y: 5, label: '敬親碑',
+        quote: '今之孝者，是謂能養。至於犬馬，皆能有養；不敬，何以別乎！',
+        q: '關於句中前後兩個「養」字及「犬馬」之說，以下哪項分析最準確？',
+        opts: [
+          '前養＝供養父母，後養＝飼養畜牲；藉對比指出若無敬意，物質供養與飼養犬馬無別',
+          '兩個養字皆指供養長輩；運用比喻讚揚犬馬尚且懂得報恩，為人子女更應奉養父母',
+          '前養＝涵養品德，後養＝飼養犬馬；批評世人沉迷玩物喪志而忽略了自身品德修養',
+          '前養＝休養生息，後養＝供給飲食；說明父母年邁應多加休養，不宜再操勞家務'
+        ],
+        ans: 0,
+        exp: '前「養」指供養父母，後「養」指飼養犬馬（或人畜皆得衣食飼養），對比凸顯「敬」乃孝之本質。'
+      }
+    ],
+    enemies: [
+      {
+        x: 3, y: 2, dx: 0, dy: 1, label: '傲慢客', stun: 0,
+        taunt: '「每個月給父母大筆家用已經仁至義盡，態度冷淡一點又有甚麼要緊？」',
+        q: '「不敬，何以別乎！」運用了哪種修辭手法？達到甚麼說理效果？',
+        opts: [
+          '反問：寓答於問加強語氣，嚴正警醒世人奉養父母若缺乏敬意便與飼養犬馬無異',
+          '設問：自問自答引人入勝，溫和解釋人類與犬馬在飲食起居習慣上的具體差別',
+          '誇飾：故意誇大不孝罪名，藉此恐嚇世人必須不斷增加奉養父母的金錢與物質',
+          '排比：連用結構相似短句，鋪陳出侍奉父母時必須嚴格遵守的各種繁複禮節'
+        ],
+        ans: 0,
+        exp: '「不敬，何以別乎！」屬反問句，強烈批判徒有物質供養而無內心敬意的假孝。'
+      },
+      {
+        x: 4, y: 1, dx: 0, dy: 1, label: '僭禮者', stun: 0,
+        taunt: '「為顯耀家族威風，就算超越身分用天子諸侯之禮厚葬父母，才叫大孝！」',
+        q: '根據孔子「葬之以禮，祭之以禮」的教誨，超越名分排場的厚葬是否合乎孝道？',
+        opts: [
+          '不合乎孝道；禮講求名分相稱與內心誠敬，僭越禮制反而是「違禮」的不孝之舉',
+          '合乎孝道；只要出於愛惜父母之心，喪葬排場愈隆重奢華就愈能彰顯孝子賢名',
+          '視財力而定；富貴人家可自由採用更高一級的禮制，貧窮人家則可免除一切禮節',
+          '無關孝道；喪葬祭祀只是做給外人觀看的社交儀式，與孝順父母本來毫無關係'
+        ],
+        ans: 0,
+        exp: '依禮事親葬祭，必須合乎身分禮制而無僭越、無苟簡，方為真孝。'
+      }
+    ]
+  },
+
+  {
+    id: 'st4',
+    chapter: '第二篇・論孝',
+    name: '第四局：幾諫與喜懼',
+    size: 6,
+    story: '父母年歲漸高，近日父親在一樁鄉里事務上有明顯過失。身為人子，你選擇如何面對父母的過錯與年華老去？',
+    choices: [
+      {
+        id: 'jijian',
+        label: 'A. 委婉幾諫、又敬不違，時刻記掛父母之年',
+        effectDesc: '開局獲得 1 層【禮盾】與 50 點浩然氣。',
+        mod: { shield: 1, qi: 50, extraHazards: [] },
+        tag: '幾諫知年'
+      },
+      {
+        id: 'clash',
+        label: 'B. 直言頂撞爭辯，不聽便心生怨言',
+        effectDesc: '開局獲 65 點浩然氣，但場上多出 2 處「怨懟紅霧」。',
+        mod: { shield: 0, qi: 65, extraHazards: [[5, 1], [2, 4]] },
+        tag: '頂撞生怨'
+      }
+    ],
+    goalShort: '點亮【幾諫碑】與【喜懼碑】→ 踏入【親庭】',
+    start: [0, 1],
+    exit: [5, 4],
+    exitName: '親庭',
+    ordered: false,
+    walls: [[1, 3], [2, 3], [3, 1], [3, 2]],
+    hazards: [[2, 0], [3, 5]],
+    seals: [
+      { x: 1, y: 1, w: '幾', s: '事父母【幾】諫', opts: ['輕微、婉轉', '幾次、屢次', '幾乎、將近', '暗中、私下'], ans: 0 },
+      { x: 1, y: 4, w: '違', s: '見志不從，又敬不【違】', opts: ['觸忤、冒犯', '違背、背離', '離開、遠去', '拖延、怠慢'], ans: 0 },
+      { x: 4, y: 3, w: '勞', s: '又敬不違，【勞】而不怨', opts: ['擔憂、憂慮', '功勞、苦勞', '慰勞、犒賞', '體力操勞'], ans: 0 }
+    ],
+    mistQuiz: [
+      {
+        q: '比較《論孝》中「無違」與「又敬不違」兩個「違」字，以下哪一項辨析完全正確？',
+        opts: [
+          '「無違」的「違」解違背（禮節）；「又敬不違」的「違」解觸忤、冒犯（父母）',
+          '兩個「違」字意思完全相同，皆指無論任何情況都絕對不可違逆父母的心意',
+          '「無違」的「違」解觸忤父母；「又敬不違」的「違」解違背朝廷頒佈的法令',
+          '兩個「違」字皆解作離開，勸勉子女在父母年老時不可離家外出遠遊謀生'
+        ],
+        ans: 0,
+        exp: '一詞多義重點：「無違」＝不違背禮節；「又敬不違」＝保持恭敬而不觸忤冒犯父母（或解不放棄規勸之志）。'
+      },
+      {
+        q: '有人認為：「父母犯錯時若委婉規勸（「幾諫」），豈不是姑息縱容？」儒家為何主張「幾諫」？',
+        opts: [
+          '既能盡子女匡正父母過失之責（陷親於義），又能兼顧尊親敬親之禮而不傷親情',
+          '因為父母地位崇高絕不會犯大錯，子女只需像聊天一樣隨口提及便已足夠',
+          '因為直言規勸會令子女失去繼承家產的機會，故必須用討好言辭保護自身利益',
+          '因為儒家主張「父為子隱」，只要對外隱瞞父母過錯便無須認真勸父母改過'
+        ],
+        ans: 0,
+        exp: '「幾諫」兼顧「義」（勸親改過）與「敬」（言辭委婉不傷親恩），體現孝與禮的平衡。'
+      }
+    ],
+    targets: [
+      {
+        x: 4, y: 0, label: '幾諫碑',
+        quote: '子曰：「事父母幾諫，見志不從，又敬不違，勞而不怨。」',
+        q: '句中「見志不從」的「志」指誰的心意？整章說明子女規勸父母時應守甚麼原則？',
+        opts: [
+          '指父母沒有聽從規勸的心意；子女應言辭委婉，不獲接納仍恭敬不冒犯、擔憂而不怨恨',
+          '指子女自己立志不堅定；一旦父母反對便應立即放棄原則，順從父母以免家庭失和',
+          '指家族長輩記載的家訓志書；若父母違反家訓，子女應當眾嚴詞斥責迫使父母改正',
+          '指朝廷官府的政令文書；子女應優先服從官府政令，不必顧慮父母內心的感受與體面'
+        ],
+        ans: 0,
+        exp: '「見志不從」指察見父母的心意不肯聽從規勸，此時仍當「又敬不違，勞而不怨」。'
+      },
+      {
+        x: 1, y: 5, label: '喜懼碑',
+        quote: '子曰：「父母之年，不可不知也。一則以喜，一則以懼。」',
+        q: '為人子女牢記父母年歲，為何會同時感到「喜」與「懼」？這帶來甚麼深刻啟示？',
+        opts: [
+          '喜父母得享高壽可承歡膝下，懼父母日漸衰老奉養日少；啟示子女須珍惜光陰及時行孝',
+          '喜自己年長即將掌管家業，懼父母年邁多病增加醫療開支；啟示子女須及早儲蓄備用',
+          '喜父母閱歷豐富可代為決策，懼父母威嚴日重管教嚴厲；啟示子女須凡事順從長輩',
+          '喜家族長壽名聲傳遍鄉里，懼日後喪葬祭祀禮儀繁瑣難辦；啟示子女須預習喪祭之禮'
+        ],
+        ans: 0,
+        exp: '喜其壽考，懼其衰邁、事親之日有限，「樹欲靜而風不止，子欲養而親不待」，故當及時行孝。'
+      }
+    ],
+    enemies: [
+      {
+        x: 2, y: 2, dx: 0, dy: -1, label: '怨懟魔', stun: 0,
+        taunt: '「我好心勸諫父母，他們卻固執不聽！難道我不該當面發脾氣、埋怨他們嗎？」',
+        q: '當「見志不從」時，以下哪一種做法最符合孔子「又敬不違，勞而不怨」的教誨？',
+        opts: [
+          '保持恭敬態度絕不頂撞冒犯，內心雖為父母過失深感憂慮，仍待日後適當時機再婉言進諫',
+          '當場拂袖而去以示抗議，待父母意識到自己眾叛親離、主動認錯之後才肯恢復往來',
+          '從此對父母的事情漠不關心、不聞不問，既不再進言規勸亦不再為父母的處境擔憂',
+          '向親朋戚友四處訴苦抱怨父母固執難勸，藉眾人輿論壓力迫使父母不得不改變主意'
+        ],
+        ans: 0,
+        exp: '恭敬不觸忤（「又敬不違」），心存憂慮而不生怨懟（「勞而不怨」），徐圖再諫方為孝道。'
+      },
+      {
+        x: 4, y: 2, dx: 0, dy: 1, label: '忘年客', stun: 0,
+        taunt: '「我忙着在外打拚事業，連父母今年幾歲都記不清，等將來發達再陪他們也不遲！」',
+        q: '「父母之年，不可不知也。一則以喜，一則以懼」運用了何種修辭手法突出孝思？',
+        opts: [
+          '對偶與對比：「一則以喜，一則以懼」句式整齊且悲喜交集，深刻道出愛親惜時之情',
+          '設問與誇飾：先問父母年歲再誇大衰老之苦，藉此勸戒世人切勿離鄉背井外出謀生',
+          '排比與借代：以「年」借代父母健康，連用短句批評忙於仕途而忽略家書的不孝子弟',
+          '反問與比擬：反問世人豈可不知父母壽數，將光陰比擬為流水以感歎人生短暫無常'
+        ],
+        ans: 0,
+        exp: '「一則以喜，一則以懼」既屬對偶，亦以「喜」與「懼」兩種相反感情對比襯托出真摯孝心。'
+      }
+    ]
+  },
+
+  {
+    id: 'st5',
+    chapter: '第三篇・論君子',
+    name: '第五局：坦蕩與成人之美',
+    size: 6,
+    story: '司馬牛憂心忡忡地請教何謂君子；同門之中，亦有人因得失而終日局促憂愁、專把責任推給別人。你選擇以何種修養立身？',
+    choices: [
+      {
+        id: 'qiuzhuji',
+        label: 'A. 內省不疚、反求諸己，並樂於成人之美',
+        effectDesc: '召喚友軍【顏淵】在石道助陣攔截心魔，並獲 50 點浩然氣！',
+        mod: { ally: { x: 1, y: 3, label: '顏淵' }, qi: 50, extraHazards: [] },
+        tag: '內省求己'
+      },
+      {
+        id: 'qiuzhuren',
+        label: 'B. 苛責他人（求諸人），時刻計較個人得失',
+        effectDesc: '開局獲 65 點浩然氣，但場上多出 2 處「戚戚紅霧」。',
+        mod: { ally: null, qi: 65, extraHazards: [[2, 0], [3, 5]] },
+        tag: '求諸於人'
+      }
+    ],
+    goalShort: '點亮【擇善碑】與【坦蕩碑】→ 踏入【杏壇】',
+    start: [0, 2],
+    exit: [5, 3],
+    exitName: '杏壇',
+    ordered: false,
+    walls: [[2, 1], [3, 1], [3, 4], [4, 4]],
+    hazards: [[0, 0], [5, 5]],
+    seals: [
+      { x: 1, y: 1, w: '重', s: '君子不【重】則不威', opts: ['莊重、自重', '重視、看重', '沉重、繁重', '尊貴、顯赫'], ans: 0 },
+      { x: 1, y: 2, w: '疚', s: '內省不【疚】，夫何憂何懼', opts: ['病、引申慚愧', '貧窮、困乏', '疲倦、勞累', '怨恨、不滿'], ans: 0 },
+      { x: 4, y: 2, w: '諸', s: '君子求【諸】己，小人求諸人', opts: ['「之於」合音', '眾多、各個', '句末語氣詞', '代詞「他人」'], ans: 0 }
+    ],
+    mistQuiz: [
+      {
+        q: '司馬牛因其兄桓魋將作亂而終日憂懼，孔子答以「君子不憂不懼」。為何司馬牛追問「斯謂之君子已乎」？',
+        opts: [
+          '司馬牛以為單憑表面不憂愁恐懼太容易做到，未明白背後須具備「內省不疚」的深厚修養',
+          '司馬牛認為君子必須時刻為天下蒼生憂心忡忡，完全不憂不懼反而顯得冷漠無情',
+          '司馬牛懷疑孔子故意隱瞞高深學問，只用敷衍淺白的套話來打發自己的提問',
+          '司馬牛主張君子應憑武力鏟除奸佞以除懼，而非單靠內心修養來消解憂慮'
+        ],
+        ans: 0,
+        exp: '司馬牛初聽以為不憂不懼僅是表面情緒，孔子遂點明關鍵在於「內省不疚」（行為合義而問心無愧）。'
+      },
+      {
+        q: '「過則勿憚改」對君子面對自身過失提出了甚麼要求？',
+        opts: [
+          '察覺自己有過錯，便不要害怕或畏難，應當果斷勇於改正錯誤',
+          '平日行事必須戰戰兢兢害怕犯錯，一旦犯錯便應引咎辭官隱居',
+          '對於他人的小過失無須忌憚，應當面嚴厲指正以助對方改過自新',
+          '只要內心秉持忠信原則，偶爾犯下小過失亦無須刻意掛懷更改'
+        ],
+        ans: 0,
+        exp: '「憚」解作畏懼、害怕；「過則勿憚改」勉人有過即勇於改正，切勿文過飾非。'
+      }
+    ],
+    targets: [
+      {
+        x: 4, y: 0, label: '擇善碑',
+        quote: '君子不重則不威；學則不固。主忠信。無友不如己者。過則勿憚改。',
+        q: '關於「學則不固」與「無友不如己者」在權威注釋中的解釋，以下哪項完全正確？',
+        opts: [
+          '固可解「鞏固」或「固陋」；無友句可解不結交品德不及自己者，或解不結交志不同道不合者',
+          '固只解作「頑固不化」；無友句指君子絕不與社會地位及家世低於自己的人往來交友',
+          '固只解作「根基穩固」；無友句指世界上沒有任何朋友及得上自己，故君子當獨立自強',
+          '固解作「閉門苦讀」；無友句指不要結交學識勝過自己的人，以免在比較之下心生自卑'
+        ],
+        ans: 0,
+        exp: '權威注釋並存兩解：「學則不固」可解不莊重則所學不鞏固，或學習則不閉塞固陋；「不如己」可解品德不及己或不同道。'
+      },
+      {
+        x: 1, y: 5, label: '坦蕩碑',
+        quote: '子曰：「君子坦蕩蕩，小人長戚戚。」……「內省不疚，夫何憂何懼？」',
+        q: '綜合這兩章，為甚麼君子能做到「坦蕩蕩」與「不憂不懼」，而小人卻「長戚戚」？',
+        opts: [
+          '君子行事合義、時常反省而問心無愧故心境舒坦寬廣；小人多私欲、患得患失故常局促憂愁',
+          '君子有眾多志同道合的賢友支援故無所畏懼；小人眾叛親離、孤立無援故終日惶恐不安',
+          '君子天生性格豁達樂觀、從不計較是非成敗；小人思慮過於周密謹慎故容易陷入焦慮',
+          '君子身居高位、衣食豐足故能心安理得；小人久處貧賤困頓故終日為生計奔波發愁'
+        ],
+        ans: 0,
+        exp: '君子循理守義、內省不疚，故心胸舒坦寬廣（「坦蕩蕩」）；小人役於私欲、患得患失，故常憂懼局促（「長戚戚」）。'
+      }
+    ],
+    enemies: [
+      {
+        x: 3, y: 2, dx: 0, dy: 1, label: '小人魔', stun: 0,
+        taunt: '「別人做好事我偏要破壞，別人做壞事我最愛推波助瀾，出了錯全是別人的責任！」',
+        q: '綜合《論君子》，君子與小人在「心境」、「成全他人」和「責任感」三方面有何對比？',
+        opts: [
+          '心境：坦蕩蕩對長戚戚；待人：成人之美對反是；責任感：求諸己對求諸人',
+          '心境：不重則威對輕浮；待人：言過其行對謹言；責任感：病無能對病不知',
+          '心境：安仁對利仁；待人：克己復禮對縱欲無度；責任感：生事以禮對不敬',
+          '心境：一喜一懼對麻木；待人：無友不如己對濫交；責任感：勞而不怨對生怨'
+        ],
+        ans: 0,
+        exp: '《論君子》三大對比：坦蕩蕩 vs 長戚戚（心境）、成人之美不成人之惡 vs 反是（待人）、求諸己 vs 求諸人（責任感）。'
+      },
+      {
+        x: 2, y: 5, dx: 1, dy: 0, label: '推責客', stun: 0,
+        taunt: '「事情辦砸了當然要怪同僚不配合、怪環境太惡劣，反省自己有甚麼用？」',
+        q: '「君子求諸己，小人求諸人」運用了甚麼修辭手法？「求」字在此解作甚麼？',
+        opts: [
+          '運用對偶與對比；「求」解作要求、責求，指出君子嚴於律己而小人專事苛責他人',
+          '運用排比與借代；「求」解作乞求、求助，指出君子自力更生而小人喜愛依附權貴',
+          '運用設問與誇飾；「求」解作追逐、謀求，指出君子追求仁道而小人追逐世俗名利',
+          '運用反問與比喻；「求」解作尋找、探究，指出君子向內探索本心而小人向外尋求讚賞'
+        ],
+        ans: 0,
+        exp: '上下句字數相等、詞性相對且意思相反，屬對偶兼對比；「求」解要求、責求（「諸」＝之於）。'
+      }
+    ]
+  },
+
+  {
+    id: 'st6',
+    chapter: '第三篇・論君子（終極陣）',
+    name: '第六局：義禮孫信大陣',
+    size: 7,
+    story: '終極考驗！你將踏入 7×7「義禮孫信」大陣。面對世人爭相誇耀言辭、抱怨懷才不遇，你選擇以何種君子風範破陣？',
+    choices: [
+      {
+        id: 'yiwei',
+        label: 'A. 義以為質、恥其言而過其行，病無能而不病人之不己知',
+        effectDesc: '開局獲得 2 層【禮盾】與 60 點浩然氣！',
+        mod: { shield: 2, qi: 60, extraHazards: [] },
+        tag: '義質謙信'
+      },
+      {
+        id: 'fame',
+        label: 'B. 誇大言辭以博名聲，埋怨世人不識自己才華',
+        effectDesc: '開局獲 75 點浩然氣，但場上多出 2 處「浮誇紅霧」。',
+        mod: { shield: 0, qi: 75, extraHazards: [[3, 0], [0, 5]] },
+        tag: '言過其行'
+      }
+    ],
+    goalShort: '依序點亮 ①義 → ②禮 → ③孫 → ④信 四碑 → 踏入【君子門】',
+    start: [0, 3],
+    exit: [6, 3],
+    exitName: '君子門',
+    ordered: true,
+    walls: [[2, 1], [2, 2], [2, 4], [2, 5], [4, 1], [4, 2], [4, 4], [4, 5]],
+    hazards: [[0, 1], [3, 5], [6, 5]],
+    seals: [
+      { x: 1, y: 5, w: '質', s: '君子義以為【質】', opts: ['本質、根本', '質樸、樸素', '質問、審察', '天賦、資質'], ans: 0 },
+      { x: 5, y: 1, w: '恥', s: '君子【恥】其言而過其行', opts: ['以……為恥', '羞辱他人', '謙遜退讓', '畏懼犯錯'], ans: 0 },
+      { x: 5, y: 3, w: '孫', s: '禮以行之，【孫】以出之', opts: ['通「遜」，謙遜', '子孫後代', '順從附和', '退避隱忍'], ans: 0 }
+    ],
+    mistQuiz: [
+      {
+        q: '「禮以行之，孫以出之，信以成之」連用三個結構相似的分句，運用了甚麼修辭？有何效果？',
+        opts: [
+          '運用排比；條理分明地鋪陳君子以禮行事、以謙遜出言、以誠信成事的完整修養過程',
+          '運用對偶；將「禮」與「信」兩相對照，說明外在禮節比內在誠信更容易為世人察覺',
+          '運用反問；質疑世人為何只知講求表面禮貌，卻忽略了言語謙遜與誠實守信的重要',
+          '運用借代；以「禮、孫、信」借代朝廷三種官職，指出君子治國必須分工合作各司其職'
+        ],
+        ans: 0,
+        exp: '「禮以行之，孫以出之，信以成之」三句結構一致，屬排比手法，氣勢連貫、層次井然。'
+      },
+      {
+        q: '綜合《論仁、論孝、論君子》十六章，以下哪一項最準確概括「仁」、「禮」與「君子」的關係？',
+        opts: [
+          '「仁」是內在核心道德，「禮」是外在言行規範，能克己守禮、體現仁孝者即為「君子」',
+          '「禮」是最高道德境界，「仁」只是輔助手段，只要熟習禮儀條文便自然成為「君子」',
+          '「仁」專管個人內心修養，「孝」專管家庭倫理，「君子」則專指在朝廷任官的貴族階層',
+          '「君子」追求成名立業無須拘泥小節，「仁」與「禮」則是針對平民百姓而設的道德約束'
+        ],
+        ans: 0,
+        exp: '三篇貫通核心：仁為內在本質，禮為外在實踐準則（克己復禮、事親以禮、禮以行之），君子則是理想人格典範。'
+      }
+    ],
+    targets: [
+      {
+        x: 1, y: 0, label: '①義碑',
+        quote: '子曰：「君子義以為質，禮以行之，孫以出之，信以成之。君子哉！」',
+        q: '「君子義以為質」說明君子處事的首要根本是甚麼？句末「君子哉！」流露何種語氣？',
+        opts: [
+          '處事以合宜正當（「義」）為根本原則；句末感歎詞流露孔子對具備此四德者的由衷讚歎',
+          '處事以樸素節儉（「質」）為首要原則；句末感歎詞流露孔子感歎世間再無真君子的惋惜',
+          '處事必先質疑查證（「質」）方才行動；句末感歎詞表現孔子勉勵弟子努力求學的期許',
+          '處事須憑天生聰穎資質（「質」）；句末感歎詞流露孔子對才德兼備賢士的欽羨之情'
+        ],
+        ans: 0,
+        exp: '「義以為質」指以合義（合宜）為行事本質；「君子哉！」直抒讚美與肯定之情。'
+      },
+      {
+        x: 5, y: 0, label: '②禮碑',
+        quote: '禮以行之，孫以出之，信以成之。',
+        q: '在「義以為質」一章中，孔子指出君子處事須兼備四項要素，當中沒有直接提及哪一項？',
+        opts: [
+          '心境必須豁達無憂',
+          '行事必須依照禮節',
+          '言語必須謙遜不傲',
+          '態度必須誠實守信'
+        ],
+        ans: 0,
+        exp: '本章四要素為合義（義以為質）、合禮（禮以行之）、謙遜（孫以出之）、誠信（信以成之），未提心境無憂。'
+      },
+      {
+        x: 5, y: 6, label: '③孫碑',
+        quote: '子曰：「君子恥其言而過其行。」……「孫以出之」',
+        q: '結合「恥其言而過其行」與「孫以出之」，孔子認為君子在「言語」上應抱持甚麼態度？',
+        opts: [
+          '以說得多、做得少為恥（務求言行一致、謹言慎行），並用謙遜不傲的言辭表達出來',
+          '在長輩與同僚面前盡量保持沉默寡言，把公開發言的機會留給後輩子孫以示禮讓',
+          '論辯時務求言辭犀利、雄辯滔滔以折服小人，事後再設法彌補實際行動上的不足',
+          '凡事順從大多數人的意見附和發言，絕不提出個人獨到主張以免招致他人嫉妒'
+        ],
+        ans: 0,
+        exp: '「恥其言而過其行」戒言過其實；「孫以出之」（孫通遜）講求言辭謙遜，合見君子謹言篤行之風。'
+      },
+      {
+        x: 1, y: 6, label: '④信碑',
+        quote: '子曰：「君子病無能焉，不病人之不己知也。」',
+        q: '句中「病」字解作甚麼？「不病人之不己知也」在文言句式與思想上有何特點？',
+        opts: [
+          '病＝憂慮慚愧；「不己知」為賓語前置（即不知己），體現君子反求諸己而不怨人不知',
+          '病＝疾病痛苦；感歎自己年老體弱多病，無法出仕為官讓天下百姓認識自己的才德',
+          '病＝缺點弊病；批評世人只愛挑剔別人的小毛病，卻不肯賞識君子真正的治國才華',
+          '病＝憎惡痛恨；指出君子痛恨不學無術之徒，但對不認識自己的陌生人則寬容以待'
+        ],
+        ans: 0,
+        exp: '「病」解憂慮、慚愧；否定句代詞賓語前置（「不己知」＝「不知己」），與「君子求諸己」精神一致。'
+      }
+    ],
+    enemies: [
+      {
+        x: 3, y: 2, dx: 0, dy: 1, label: '言過行', stun: 0,
+        taunt: '「只要說得漂亮動聽就夠了，做不做得到誰會深究？最可恨的是沒人賞識我！」',
+        q: '以下四句《論語》原句中，哪一組全部屬於「反問句」？\n① 君子去仁，惡乎成名？ ② 不憂不懼，斯謂之君子已乎？ ③ 不敬，何以別乎？ ④ 內省不疚，夫何憂何懼？',
+        opts: [
+          '① ③ ④',
+          '① ② ③',
+          '② ③ ④',
+          '① ② ④'
+        ],
+        ans: 0,
+        exp: '②「斯謂之君子已乎？」是司馬牛向孔子請教的疑問句；①③④皆為問而不答、答案隱含其中的反問句！'
+      },
+      {
+        x: 3, y: 4, dx: 0, dy: -1, label: '怨不知', stun: 0,
+        taunt: '「世人全都有眼無珠！不怪我懷才不遇、怨天尤人，難道還要怪我自己嗎？」',
+        q: '「君子病無能焉，不病人之不己知也」與《論君子》哪一句話的修養精神最為相通？',
+        opts: [
+          '君子求諸己，小人求諸人',
+          '君子成人之美，不成人之惡',
+          '君子不重則不威，學則不固',
+          '父母之年，不可不知也'
+        ],
+        ans: 0,
+        exp: '只憂慮自己無能而不抱怨別人不了解自己，正是「君子求諸己」（嚴格要求自己而不苛責他人）的具體表現。'
+      }
+    ]
+  }
+];
+
+// 為各局紅甲心魔設定血量上限（前兩局 200 HP；中後段配置 200～300 HP 精英守將，配合多回合學科扣血與作弊戰技！）
+CQ_DATA.stages.forEach(function (stg, sIdx) {
+  stg.enemies.forEach(function (en, eIdx) {
+    en.maxHp = (sIdx >= 5 || (sIdx >= 2 && eIdx === 1)) ? 300 : 200;
+    en.hp = en.maxHp;
+    en.elite = en.maxHp >= 300;
+  });
+});
+
+// 獨立戰鬥畫面多回合追擊題庫（按《論仁》《論孝》《論君子》三篇分類，全數採用等長高迷惑度干擾項）
+CQ_DATA.combatDeck = {
+  ren: [
+    {
+      q: '「不以其道得之，不去也」句中，省略的賓語「之」字實際指代甚麼？',
+      opts: ['貧與賤', '富與貴', '仁與禮', '名與利'],
+      ans: 0,
+      exp: '承上句「貧與賤，是人之所惡也」，「之」指代貧與賤（不用不正當方法擺脫貧賤）。'
+    },
+    {
+      q: '在「君子無終食之間違仁」一句中，「終食之間」形容甚麼？',
+      opts: ['吃一頓飯般極短暫的時間', '終生依靠俸祿生活的歲月', '舉行宗廟祭祀宴飲的時刻', '日常三餐飲食起居的禮節'],
+      ans: 0,
+      exp: '「終食之間」即吃一頓飯的短暫工夫，極言君子無時無刻不堅守仁德。'
+    },
+    {
+      q: '顏淵問仁一章中，孔子說「一日克己復禮，天下歸仁焉」，句中「一日」解作甚麼？',
+      opts: ['一旦、有一天', '整整一天之內', '每日從早到晚', '從前某個日子'],
+      ans: 0,
+      exp: '「一日」在此為假設時間副詞，解作「一旦」。'
+    },
+    {
+      q: '「非禮勿視，非禮勿聽，非禮勿言，非禮勿動」四句中，「勿」字表達何種語氣？',
+      opts: ['勸戒禁止語氣，強調自覺克制不合禮的言行', '推測疑問語氣，詢問弟子能否避免違背禮節', '委婉商量語氣，建議弟子按情況減少失禮舉動', '感歎惋惜語氣，慨歎世人往往無法遵守周禮'],
+      ans: 0,
+      exp: '「勿」表示「不要」，屬祈使禁止語氣，要求弟子嚴格自律。'
+    },
+    {
+      q: '比較「仁者安仁」與「知者利仁」，以下哪一項最符合孔子的評價？',
+      opts: ['安仁境界高於利仁，但兩者皆能在貧富順逆中堅守仁道', '利仁境界高於安仁，因為智者懂得計算行仁的實際回報', '孔子只肯定安仁而徹底否定利仁，視利仁者為虛偽小人', '安仁只適用於富貴順境，利仁則專門適用於貧賤困頓之時'],
+      ans: 0,
+      exp: '安仁乃自然無私之最高境界，利仁雖次一等，仍屬知仁行仁之賢智者，異於「不仁者」。'
+    },
+    {
+      q: '「志士仁人，無求生以害仁，有殺身以成仁」中，「志士」與「仁人」分別指甚麼人？',
+      opts: ['心懷堅定志節之士與具足仁德修養之人', '立志博取功名之士與性情溫和寬厚之人', '精通兵法謀略之士與退隱山林修道之人', '記錄朝廷歷史之官與掌管禮樂教化之臣'],
+      ans: 0,
+      exp: '「志士」指有志節操守的人，「仁人」指有仁德修養的人，二者皆視仁德重於生命。'
+    }
+  ],
+  xiao: [
+    {
+      q: '樊遲問「何謂也？」時，孔子以「生事、死葬、祭之以禮」作答，運用了甚麼修辭？',
+      opts: ['排比：鋪陳父母生前身後各階段皆須依禮而行', '對偶：將生前侍奉與死後埋葬作字數相等的對照', '反問：質問樊遲為何不明白孟懿子問孝的用意', '層遞：說明祭祀祖先比生前侍奉父母更為重要'],
+      ans: 0,
+      exp: '連用三句「……之以禮」，結構相似、氣勢貫通，闡明孝道始終不離於禮。'
+    },
+    {
+      q: '子游問孝章中，「今之孝者，是謂能養」反映了當時社會對孝道的甚麼誤解？',
+      opts: ['把孝順簡化為單純提供父母衣食住行等物質供養', '以為只有飼養名貴犬馬獻給父母才算得上孝順', '認為必須由朝廷官府統一供養全國年老的父母', '主張子女只需在言辭上稱讚父母便已盡了孝道'],
+      ans: 0,
+      exp: '世俗誤以為「能養」（供給飲食衣物的物質奉養）便是孝的全部，忽略了內心的「敬」。'
+    },
+    {
+      q: '在「至於犬馬，皆能有養」中，若取「犬馬亦能得到人飼養」一解，「養」字讀音與詞義為何？',
+      opts: ['讀作 [joeng5]，解作飼養、豢養', '讀作 [joeng6]，解作奉養、供養', '讀作 [joeng5]，解作涵養、修養', '讀作 [joeng6]，解作調養、休養'],
+      ans: 0,
+      exp: '對父母用「供養」[joeng6]，對犬馬畜牲用「飼養」[joeng5]。'
+    },
+    {
+      q: '「事父母幾諫」的「幾」字讀音及準確詞義是甚麼？',
+      opts: ['讀 [gei1]，解作輕微、委婉', '讀 [gei2]，解作幾次、多次', '讀 [gei1]，解作幾乎、差不多', '讀 [gei2]，解作何時、幾時'],
+      ans: 0,
+      exp: '「幾」讀陰平聲 [gei1]，解作輕微、婉轉；「幾諫」即用委婉言辭規勸父母。'
+    },
+    {
+      q: '「見志不從，又敬不違，勞而不怨」中，「勞」字絕不可誤解為體力辛勞，而應解作甚麼？',
+      opts: ['內心憂愁、擔憂', '立下功勞、苦心', '出言慰勞、安撫', '感到厭倦、疲乏'],
+      ans: 0,
+      exp: '權威注釋明載：「勞：擔憂。」指為父母陷於不義而內心憂慮，卻絕不生怨恨。'
+    },
+    {
+      q: '綜合《論孝》四章，孔子認為「真孝」必須同時兼備哪幾項核心要素？',
+      opts: ['外合禮節、內存誠敬、委婉勸善及惜時侍親', '厚葬顯親、絕對盲從、直言諍諫及廣置家產', '衣食豐足、寸步不離、隱瞞過失及祈求長壽', '揚名立萬、禮節從簡、各管各事及定期問安'],
+      ans: 0,
+      exp: '四章分別從依禮（無違）、心敬（不敬何別）、勸善（幾諫不怨）與惜時（知年喜懼）建構完整孝道。'
+    }
+  ],
+  junzi: [
+    {
+      q: '「君子不重則不威；學則不固。主忠信。」句中「主」字的詞性與詞義是甚麼？',
+      opts: ['動詞：以……為根本（親近、秉持）', '名詞：君主、主人或家族之長', '形容詞：首要的、最重要的事情', '副詞：主要地、在大多數情況下'],
+      ans: 0,
+      exp: '「主忠信」即以忠誠信實作為處世立身的根本原則。'
+    },
+    {
+      q: '「君子坦蕩蕩，小人長戚戚」句中，「坦蕩蕩」與「長戚戚」分別形容怎樣的心境？',
+      opts: ['心胸舒坦寬廣 vs 經常局促憂愁恐懼', '道路平坦遼闊 vs 路途遙遠崎嶇難行', '待人慷慨豪爽 vs 處事斤斤計較錢財', '言辭直率無隱 vs 說話吞吐含糊不清'],
+      ans: 0,
+      exp: '「坦蕩蕩」形容心胸寬廣舒坦；「長戚戚」指經常憂愁恐懼、局促不安。'
+    },
+    {
+      q: '司馬牛問君子章：「內省不疚，夫何憂何懼？」句中「內省」與「夫」分別解作甚麼？',
+      opts: ['自我反省檢討；「夫」為句首語氣助詞', '進入內室省親；「夫」解作大丈夫男子', '內心節省寡欲；「夫」為指示代詞「那」', '暗中考察他人；「夫」為句末感歎助詞'],
+      ans: 0,
+      exp: '「內省」指在內心自我省察；「夫」讀 [fu4] 作發語詞，引出反問「何憂何懼」。'
+    },
+    {
+      q: '「君子成人之美，不成人之惡。小人反是。」句末「是」字指代甚麼？',
+      opts: ['指代上文「成人之美，不成人之惡」的處事態度', '指代「是非黑白」中的正確道理與朝廷法度', '作判斷動詞「就是」，強調小人本性難以改變', '指代君子本人，說明小人處處與君子作對為敵'],
+      ans: 0,
+      exp: '「是」為指示代詞「此」，「反是」即與君子「成人之美，不成人之惡」恰恰相反。'
+    },
+    {
+      q: '「君子恥其言而過其行」句中，「恥」字屬於哪種文言詞類活用？',
+      opts: ['意動用法：以……為恥', '使動用法：使……蒙受羞恥', '名詞作狀語：羞愧地、慚愧地', '名詞作一般動詞：當眾羞辱'],
+      ans: 0,
+      exp: '「恥」在此為意動用法，解作「以（言過其行）為羞恥」。'
+    },
+    {
+      q: '「君子病無能焉，不病人之不己知也」與下列哪種人生態度直接對立？',
+      opts: ['不反省自身才德不足，卻終日怨恨世人不賞識自己', '時刻檢討個人學問疏漏，並虛心向同道好友請益求教', '說話謙遜謹慎不誇大其詞，凡事講求言出必行守信用', '見人行善則樂於協助成全，見人作惡則加以規勸制止'],
+      ans: 0,
+      exp: '君子反求諸己，只憂慮自己無能（「病無能」），絕不怨天尤人怪別人不了解自己（「不病人之不己知」）。'
+    }
+  ]
+};
+
+
+</script>
+<script>/* ===== data/exam.js ===== */
+/* 《春秋問道戰棋》— DSE 高難度模擬卷（融合6份校本工作紙／小測及權威注釋，選項長度均衡） */
+window.CQ_DATA = window.CQ_DATA || {};
+
+CQ_DATA.quizMC = [
+  { id: 'q1', type: '文體特點',
+    q: '關於《論語》的文體與編定，以下哪一項敘述最準確？',
+    opts: ['語錄體散文，以記言為主，各章短小獨立而含義深遠', '編年體史書，按年月順序列舉孔子一生周遊列國事蹟', '由孔子晚年親自執筆撰寫並編定成書的系統哲理專著', '駢文體議論文，每篇均以完整起承轉合的長篇論述構成'],
+    ans: 0, exp: '《論語》為語錄體散文，以記言為主，各章短小獨立、語言精練；由後學（學者考證為曾參弟子）編定。' },
+  { id: 'q2', type: '文言詞解',
+    q: '「不仁者，不可以久處約」與「造次必於是」中，「約」和「造次」分別解作：',
+    opts: ['窮困、貧困；倉卒匆忙', '簡約、節省；初次拜訪', '約束、限制；草率敷衍', '盟約、約定；急迫危難'],
+    ans: 0, exp: '「約」解作窮困、貧困；「造次」解作倉卒匆忙（造讀 [cou3]）。' },
+  { id: 'q3', type: '一詞多義',
+    q: '比較三句中的「違」字：① 君子無終食之間違仁 ② 孟懿子問孝，子曰無違 ③ 見志不從，又敬不違。三者解釋依次為：',
+    opts: ['離開違背；不違背禮節；觸忤冒犯', '觸忤冒犯；離開違背；不違背禮節', '不違背禮節；觸忤冒犯；離開違背', '三句均解作「不可違抗尊長意願」'],
+    ans: 0, exp: '①違仁＝離開、違背；②無違＝不違背禮節；③又敬不違＝不觸忤、冒犯父母。' },
+  { id: 'q4', type: '多音字辨析',
+    q: '《論孝》「今之孝者，是謂能養。至於犬馬，皆能有養」中，前後兩個「養」字的詞義與粵音分別是：',
+    opts: ['供養 [joeng6]；飼養 [joeng5]', '飼養 [joeng5]；供養 [joeng6]', '兩者均解作供養 [joeng6]', '培養 [joeng5]；休養 [joeng6]'],
+    ans: 0, exp: '前「養」解作供養父母，讀去聲 [joeng6]；後「養」解作飼養犬馬，讀上聲 [joeng5]。' },
+  { id: 'q5', type: '反問句辨識（組合題）',
+    q: '以下哪些句子屬於反問句？\n① 君子去仁，惡乎成名？　② 不憂不懼，斯謂之君子已乎？　③ 不敬，何以別乎？　④ 內省不疚，夫何憂何懼？',
+    opts: ['① ③ ④', '① ② ③', '② ③ ④', '① ② ④'],
+    ans: 0, exp: '②是司馬牛向孔子發問的疑問句；①③④問而不答、加強語氣，均屬反問句。' },
+  { id: 'q6', type: '修辭與結構',
+    q: '《論仁、論孝、論君子》中「顏淵問仁。子曰：『克己復禮為仁。』」及「孟懿子問孝。子曰：『無違。』」運用了甚麼論述結構？有何好處？',
+    opts: ['領語式結構：先引關鍵詞再闡述，使論述對象明確、一目了然', '總分總結構：先總結全書大意，再分述背景，最後呼應開頭', '借古諷今結構：借上古聖王故事委婉諷刺春秋諸侯僭越禮制', '遞進因果結構：由現象推導至結果，營造步步緊逼的說理氣勢'],
+    ans: 0, exp: '先提出核心關鍵詞再加以闡釋，屬「領語式結構」，令論述對象明確、一目了然。' },
+  { id: 'q7', type: '《論仁》理解',
+    q: '關於「仁」與「道」、「仁」與「禮」的關係，以下哪項最準確？',
+    opts: ['「道」是正當行事原則，「禮」是行為規範；依道取捨、克己復禮便是實踐仁德', '「道」只適用於處貧困，「禮」只適用於享富貴，二者互不相干', '只要外在遵守禮節即可成為仁者，無須內心克制私欲', '仁者為長遠利益而行仁，故「仁」本質上是趨利避害之道'],
+    ans: 0, exp: '「仁」為內在修養最高境界，「道」為正當行事原則，「禮」為外在行為規範，克己復禮即為仁。' },
+  { id: 'q8', type: '《論孝》理解',
+    q: '在《論孝》中，孔子提及「至於犬馬，皆能有養」，主要說明甚麼道理？',
+    opts: ['子女必須以恭敬的態度奉養父母，單靠物質供養不足為孝', '犬馬尚且能服侍主人，為人子女更應加倍勞力報答父母', '子女若不按禮節安葬父母，便與禽獸沒有任何分別', '家中飼養犬馬會耗費財物，導致無力奉養年邁父母'],
+    ans: 0, exp: '以飼養犬馬對比奉養父母，強調單有物質供養（能養）不足稱孝，必須心懷敬意。' },
+  { id: 'q9', type: '《論君子》理解',
+    q: '根據《論君子》，「君子義以為質」一章中，孔子沒有提及以下哪一項行事態度？',
+    opts: ['心境必須豁達', '態度必須誠實', '語言必須謙遜', '行事必須合禮'],
+    ans: 0, exp: '「義以為質，禮以行之，孫以出之，信以成之」提及合義、合禮、謙遜、誠實，未提心境豁達。' },
+  { id: 'q10', type: '《論君子》陳述判斷',
+    q: '根據《論君子》，判斷以下兩項陳述：\n甲：君子有品德良好的朋友支持，所以能夠做到「不憂不懼」。\n乙：君子心胸廣闊能包容小人，視之為朋友。',
+    opts: ['甲錯誤，乙錯誤', '甲正確，乙錯誤', '甲錯誤，乙正確', '甲無從判斷，乙錯誤'],
+    ans: 0, exp: '甲錯：君子「不憂不懼」是因「內省不疚」（自省無愧），非因朋友支持；乙錯：孔子言「無友不如己者」。' },
+  { id: 'q11', type: '文言詞解',
+    q: '「君子義以為質，禮以行之，孫以出之，信以成之」中，「質」與「孫」分別解作：',
+    opts: ['本質原則；通「遜」謙遜', '質問查究；子孫後代', '樸實無華；順從服從', '抵押憑證；和緩柔順'],
+    ans: 0, exp: '「質」指本質、原則；「孫」通「遜」，指用謙遜的言辭表達出來。' },
+  { id: 'q12', type: '《論君子》整合',
+    q: '孔子在《論君子》中如何說明君子與他人的雙向影響？（結合「無友不如己者」與「成人之美」）',
+    opts: ['君子成全他人行善以影響別人，同時慎擇良友以免受不良影響', '君子只專注獨善其身，既不干預他人善惡，亦不與人深交', '君子廣結各界朋友以擴展人脈，並借他人力量成就自己美名', '君子遇見小人必當眾斥責，令對方因羞愧而主動改過自新'],
+    ans: 0, exp: '對他人：成人之美，鼓勵行善；他人對己：無友不如己者，避免受不良影響。' }
+];
+
+CQ_DATA.quizShort = [
+  {
+    id: 'sq1', title: '短答題一（4分・思辨評價）',
+    q: '孔子說「仁者安仁，知者利仁」。有論者認為「利仁」不是真正具備仁德的表現，你同意嗎？試舉一生活例子說明。',
+    model: '‧ 同意：真正仁者行仁便心安、無私不求回報；若為利益或沽名釣譽而行仁（如商人純為博名利捐款），非發自內心，不算真正具備仁德。\n‧ 不同意：智者雖為長遠利益行仁，但結果利己利人（如學生為履歷做義工仍切實幫助弱勢），屬善舉，亦是具備仁德的表現。'
+  },
+  {
+    id: 'sq2', title: '短答題二（4分・《論孝》）',
+    q: '為甚麼子女得知「父母之年」會「一則以喜，一則以懼」？這句話對我們有何啟示？',
+    model: '（1）喜：因父母得享高壽，子女可共享天倫、克盡孝道（2分）。\n（2）懼：因父母年紀愈大、身體漸衰，能奉養盡孝之日愈少（2分）。\n（3）啟示：要珍惜與父母相處的時光，及時行孝。'
+  },
+  {
+    id: 'sq3', title: '短答題三（4分・《論君子》）',
+    q: '試從「心境」與「責任感」兩方面，說明君子與小人的分別及其原因。',
+    model: '（1）心境：君子坦蕩蕩（行事合義、內省不疚故舒坦寬廣）；小人長戚戚（欲望多、患得患失故經常憂愁）（2分）。\n（2）責任感：君子求諸己（嚴以律己、重視提升品德）；小人求諸人（推卸責任、只責求別人）（2分）。'
+  }
+];
+
+</script>
+<script>/* ===== js/state.js ===== */
+/* 《春秋問道戰棋》— 狀態管理、同場設定（班別－人數）與學生紀錄（班別－人數－姓名） */
+(function () {
+  var SET_KEY = 'cq_tactics_settings_v1';
+  var REC_KEY = 'cq_tactics_records_v1';
+
+  var Store = {
+    get: function (k) { try { var v = window.localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
+    set: function (k, v) { try { window.localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  };
+
+  function settings() {
+    return Object.assign({ muted: false, sessionKey: '' }, Store.get(SET_KEY) || {});
+  }
+  function saveSettings(s) { Store.set(SET_KEY, s); }
+
+  function records() { return Store.get(REC_KEY) || []; }
+  function saveRecord(rec) {
+    var list = records();
+    var idx = -1;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].recordId === rec.recordId && list[i].sessionKey === rec.sessionKey) { idx = i; break; }
+    }
+    if (idx >= 0) list[idx] = rec; else list.unshift(rec);
+    Store.set(REC_KEY, list.slice(0, 120));
+  }
+
+  function newRun(opt) {
+    var sk = opt.sessionKey || '';
+    var sname = opt.studentName || '弟子';
+    return {
+      sessionKey: sk,
+      studentName: sname,
+      recordId: sk ? (sk + '－' + sname) : sname,
+      stageIdx: 0,
+      score: 0,
+      totalTurns: 0,
+      correctCount: 0,
+      unlockedSkills: 0,
+      skillsUsed: 0,
+      choicesLog: [],
+      scrollLog: [],
+      examLog: [],
+      examScore: null,
+      vocabScore: null,
+      vocabLog: [],
+      shortAnswers: {}
+    };
+  }
+
+  window.CQState = {
+    settings: settings, saveSettings: saveSettings,
+    records: records, saveRecord: saveRecord,
+    newRun: newRun
+  };
+})();
+
+</script>
+<script>/* ===== js/sprites.js ===== */
+/* 《春秋問道戰棋》— 方案 C 高精度古風手繪感 SVG 立繪、3/4 等距立體棋子與專屬木刻銅框圖示庫
+   零外部依賴：所有頭像、斜向 45° 等距 Q 版儒生／紅甲心魔武士及 HUD 圖示均內嵌高解析向量繪圖。 */
+(function () {
+  function svgUrl(svg) {
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.trim());
+  }
+  function makeImg(svg) {
+    var img = new Image();
+    img.src = svgUrl(svg);
+    return img;
+  }
+
+  // 1. 左上角 HUD 儒生半身立繪（嚴格參照方案 C：暖棕背景、金冠高髻、3/4 側面濃眉有神、八字鬚、青碧交領漢服、執筆展卷）
+  var PORTRAIT_SCHOLAR_SVG =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">' +
+    '<defs>' +
+      '<radialGradient id="pbg" cx="50%" cy="42%" r="65%"><stop offset="0" stop-color="#6e523c"/><stop offset="1" stop-color="#332217"/></radialGradient>' +
+      '<linearGradient id="probe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6caba2"/><stop offset="1" stop-color="#386b64"/></linearGradient>' +
+      '<linearGradient id="pgold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe282"/><stop offset="1" stop-color="#c9902c"/></linearGradient>' +
+    '</defs>' +
+    '<rect width="128" height="128" rx="12" fill="url(#pbg)"/>' +
+    '<circle cx="64" cy="54" r="46" fill="rgba(255,220,160,0.08)"/>' +
+    // 後披髮髻陰影與雙肩儒袍
+    '<path d="M18 128 C20 90 36 78 62 78 C86 78 102 90 106 128 Z" fill="url(#probe)" stroke="#22150e" stroke-width="3.8"/>' +
+    '<path d="M28 128 C31 98 42 86 58 84" fill="none" stroke="#29524c" stroke-width="3"/>' +
+    // 交領白內襟與深青緣邊
+    '<path d="M44 79 L63 105 L81 79" fill="none" stroke="#f7eed8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="M39 80 L63 111 L86 80" fill="none" stroke="#274d48" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
+    // 高髮髻與雕紋金冠（如方案 C 左上角）
+    '<ellipse cx="58" cy="21" rx="15" ry="10" fill="#261b16" stroke="#170f0b" stroke-width="3.2"/>' +
+    '<path d="M43 15 Q58 9 73 15 L71 27 Q58 24 45 27 Z" fill="url(#pgold)" stroke="#22150e" stroke-width="3"/>' +
+    '<line x1="52" y1="13" x2="53" y2="25" stroke="#8c5f14" stroke-width="2"/>' +
+    '<line x1="64" y1="13" x2="63" y2="25" stroke="#8c5f14" stroke-width="2"/>' +
+    // 左耳與 3/4 微側臉龐
+    '<ellipse cx="36" cy="57" rx="6.5" ry="8" fill="#eab98e" stroke="#22150e" stroke-width="3.2"/>' +
+    '<path d="M37 42 C37 24 88 24 89 44 L89 60 C89 77 77 86 63 86 C48 86 37 76 37 60 Z" fill="#f6cea6" stroke="#22150e" stroke-width="3.6"/>' +
+    // 臉部暖色陰影
+    '<path d="M40 62 C42 75 52 83 64 83 C51 81 44 73 43 60 Z" fill="rgba(185,118,75,0.28)"/>' +
+    // 烏黑鬢髮與前額髮線
+    '<path d="M35 52 C34 31 46 24 62 24 C78 24 90 31 90 48 C84 37 75 33 63 33 C50 33 41 39 38 53 Z" fill="#261b16" stroke="#170f0b" stroke-width="3.2"/>' +
+    // 劍眉、有神雙目與短髭（重現方案 C 沉穩儒者神態）
+    '<path d="M47 48 Q54 44 60 47" fill="none" stroke="#22150e" stroke-width="3.4" stroke-linecap="round"/>' +
+    '<path d="M69 47 Q76 44 82 48" fill="none" stroke="#22150e" stroke-width="3.4" stroke-linecap="round"/>' +
+    '<ellipse cx="54" cy="56" rx="3.5" ry="4.3" fill="#22150e"/><circle cx="53" cy="54.3" r="1.3" fill="#fff"/>' +
+    '<ellipse cx="75" cy="56" rx="3.5" ry="4.3" fill="#22150e"/><circle cx="74" cy="54.3" r="1.3" fill="#fff"/>' +
+    '<path d="M64 56 L66 63 L63 64" fill="none" stroke="#b87e58" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="M55 70 Q60 67 64 70 Q68 67 73 70" fill="none" stroke="#2b1e18" stroke-width="2.8" stroke-linecap="round"/>' +
+    '<path d="M60 74 Q64 76 68 74" fill="none" stroke="#8a5138" stroke-width="2.2" stroke-linecap="round"/>' +
+    // 左手展開宣紙竹卷 ＋ 右手執毛筆批注（完全對應方案 C 左上角！）
+    '<path d="M76 86 C86 82 104 82 112 86 L106 122 C96 119 82 120 72 124 Z" fill="#fcf1d6" stroke="#22150e" stroke-width="3.2" stroke-linejoin="round"/>' +
+    '<ellipse cx="94" cy="85" rx="18" ry="4" fill="#e8d2a6" stroke="#22150e" stroke-width="2.6"/>' +
+    '<path d="M84 95 Q92 94 99 96 M82 103 Q90 102 97 104 M81 111 Q88 110 94 112" fill="none" stroke="#9e8258" stroke-width="2" stroke-linecap="round"/>' +
+    // 右手握筆
+    '<line x1="50" y1="92" x2="82" y2="106" stroke="#6b4223" stroke-width="4" stroke-linecap="round"/>' +
+    '<path d="M80 105 L88 108 L82 109 Z" fill="#1f1612"/>' +
+    '<circle cx="66" cy="100" r="6.5" fill="#f6cea6" stroke="#22150e" stroke-width="3"/>' +
+    '</svg>';
+
+  // 2. 交鋒彈窗用：紅甲心魔武士立繪（重現方案 C 鐵盔紅纓、赤面怒目、紅黑魚鱗甲）
+  var PORTRAIT_ENEMY_SVG =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">' +
+    '<defs>' +
+      '<radialGradient id="ebg" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="#692229"/><stop offset="1" stop-color="#290f12"/></radialGradient>' +
+      '<linearGradient id="estl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8c8582"/><stop offset="1" stop-color="#4d4644"/></linearGradient>' +
+    '</defs>' +
+    '<rect width="128" height="128" rx="12" fill="url(#ebg)"/>' +
+    // 肩甲與胸甲
+    '<path d="M16 128 C20 88 38 78 64 78 C90 78 108 88 112 128 Z" fill="#4a4240" stroke="#1c100e" stroke-width="3.8"/>' +
+    '<path d="M20 94 Q34 82 46 92 L42 110 Q28 106 20 94 Z" fill="#b8322b" stroke="#1c100e" stroke-width="3"/>' +
+    '<path d="M108 94 Q94 82 82 92 L86 110 Q100 106 108 94 Z" fill="#b8322b" stroke="#1c100e" stroke-width="3"/>' +
+    '<rect x="42" y="86" width="44" height="34" rx="5" fill="#5e5552" stroke="#1c100e" stroke-width="3"/>' +
+    '<line x1="42" y1="97" x2="86" y2="97" stroke="#d43d35" stroke-width="4"/>' +
+    '<line x1="42" y1="108" x2="86" y2="108" stroke="#d43d35" stroke-width="4"/>' +
+    // 彎刀寒光
+    '<path d="M98 44 Q118 68 102 104 L94 100 Q106 70 90 50 Z" fill="#e6eef2" stroke="#1c100e" stroke-width="3"/>' +
+    // 紅纓鐵盔
+    '<path d="M56 6 C66 0 78 6 82 22 C72 19 64 20 56 23 Z" fill="#de3831" stroke="#1c100e" stroke-width="3"/>' +
+    '<path d="M30 50 C30 20 98 20 98 50 L103 60 L25 60 Z" fill="url(#estl)" stroke="#1c100e" stroke-width="3.6"/>' +
+    '<path d="M34 44 Q64 38 94 44 L96 52 Q64 46 32 52 Z" fill="#c93730" stroke="#1c100e" stroke-width="2.8"/>' +
+    // 怒目赤面
+    '<path d="M38 50 L90 50 L87 69 C87 81 76 88 64 88 C52 88 41 81 41 69 Z" fill="#d97b73" stroke="#1c100e" stroke-width="3.6"/>' +
+    '<path d="M45 56 L59 61" stroke="#1c100e" stroke-width="4" stroke-linecap="round"/>' +
+    '<path d="M83 56 L69 61" stroke="#1c100e" stroke-width="4" stroke-linecap="round"/>' +
+    '<circle cx="53" cy="64" r="3.6" fill="#fff275"/><circle cx="75" cy="64" r="3.6" fill="#fff275"/>' +
+    '<path d="M51 77 Q64 71 77 77" fill="none" stroke="#1c100e" stroke-width="3.4" stroke-linecap="round"/>' +
+    '<path d="M54 76 L56 81 M74 76 L72 81" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>' +
+    '</svg>';
+
+  // 3. 棋盤 3/4 斜向等距 Q 版儒生棋子（對齊方案 C 棋盤上的藍袍／褐金袍儒生立體造型！）
+  function buildScholarPawnSvg(robeLight, robeDark, collarTint, crownCol) {
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 124">' +
+      '<defs>' +
+        '<linearGradient id="rg' + crownCol.slice(1) + '" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0" stop-color="' + robeLight + '"/><stop offset="1" stop-color="' + robeDark + '"/>' +
+        '</linearGradient>' +
+      '</defs>' +
+      // 雙皂靴（3/4 站姿）
+      '<ellipse cx="42" cy="113" rx="8" ry="4.8" fill="#36261d" stroke="#1c120d" stroke-width="2.6"/>' +
+      '<ellipse cx="60" cy="111" rx="8" ry="4.8" fill="#36261d" stroke="#1c120d" stroke-width="2.6"/>' +
+      // 寬擺深衣長袍
+      '<path d="M28 109 C26 78 34 62 51 62 C68 62 75 78 73 108 C62 113 40 114 28 109 Z" fill="url(#rg' + crownCol.slice(1) + ')" stroke="#1c120d" stroke-width="3.3"/>' +
+      // 衣摺立體暗面
+      '<path d="M34 74 C33 88 33 100 35 109" fill="none" stroke="rgba(20,15,10,0.25)" stroke-width="2.4"/>' +
+      // 左後寬袖與右前寬袖
+      '<path d="M31 67 C19 75 19 92 31 94 C36 94 39 87 38 78" fill="' + robeDark + '" stroke="#1c120d" stroke-width="3"/>' +
+      // 交領與紳帶
+      '<path d="M41 63 L53 81 L63 63" fill="none" stroke="' + collarTint + '" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M32 83 Q51 87 70 82 L70 88 Q51 92 32 89 Z" fill="#4f3624" stroke="#1c120d" stroke-width="2.4"/>' +
+      // 雙手捧展開竹簡／書卷（面向右前方 45°，完全重現方案 C 藍袍儒生！）
+      '<path d="M56 73 L84 67 L81 88 L54 93 Z" fill="#fff4d6" stroke="#1c120d" stroke-width="2.8" stroke-linejoin="round"/>' +
+      '<line x1="63" y1="74" x2="61" y2="88" stroke="#bfa273" stroke-width="1.8"/>' +
+      '<line x1="70" y1="73" x2="68" y2="87" stroke="#bfa273" stroke-width="1.8"/>' +
+      '<line x1="77" y1="71" x2="75" y2="85" stroke="#bfa273" stroke-width="1.8"/>' +
+      '<path d="M62 68 C73 73 75 86 64 89" fill="' + robeLight + '" stroke="#1c120d" stroke-width="2.8"/>' +
+      '<circle cx="60" cy="83" r="4.8" fill="#f6cea6" stroke="#1c120d" stroke-width="2.5"/>' +
+      // 高髻與金色束冠
+      '<ellipse cx="47" cy="16" rx="11" ry="7.5" fill="#261b16" stroke="#1c120d" stroke-width="2.8"/>' +
+      '<path d="M36 12 Q48 8 59 12 L58 21 Q48 18 37 21 Z" fill="' + crownCol + '" stroke="#1c120d" stroke-width="2.8"/>' +
+      // 3/4 斜向頭部與耳朵
+      '<circle cx="29" cy="46" r="5" fill="#eab98e" stroke="#1c120d" stroke-width="2.6"/>' +
+      '<path d="M30 37 C30 20 72 20 73 38 L73 50 C73 62 63 68 51 68 C39 68 30 61 30 49 Z" fill="#f6cea6" stroke="#1c120d" stroke-width="3.3"/>' +
+      // 烏髮鬢角
+      '<path d="M29 44 C29 24 41 19 52 19 C64 19 74 25 74 40 C68 31 60 28 51 28 C41 28 34 33 32 45 Z" fill="#261b16" stroke="#1c120d" stroke-width="2.8"/>' +
+      // 3/4 視角眉眼（略朝右前注視棋盤）
+      '<path d="M41 41 Q46 38 51 41" fill="none" stroke="#1c120d" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M58 41 Q63 38 68 41" fill="none" stroke="#1c120d" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<ellipse cx="46" cy="48" rx="2.7" ry="3.6" fill="#1c120d"/><circle cx="45.2" cy="46.6" r="1" fill="#fff"/>' +
+      '<ellipse cx="62" cy="48" rx="2.7" ry="3.6" fill="#1c120d"/><circle cx="61.2" cy="46.6" r="1" fill="#fff"/>' +
+      '<ellipse cx="39" cy="54" rx="3.5" ry="2" fill="rgba(230,130,110,0.35)"/>' +
+      '<ellipse cx="67" cy="54" rx="3.5" ry="2" fill="rgba(230,130,110,0.35)"/>' +
+      '<path d="M51 56 Q55 59 60 56" fill="none" stroke="#7a4832" stroke-width="2.3" stroke-linecap="round"/>' +
+      '</svg>';
+  }
+
+  // 4. 棋盤 3/4 斜向等距 Q 版紅甲心魔武士（重現方案 C 鐵甲紅邊、紅纓鐵盔、赤面獠牙與彎刀！）
+  function buildEnemyPawnSvg(stunned) {
+    var face = stunned ? '#b5b0ab' : '#de7e76';
+    var trim = stunned ? '#857d78' : '#d13830';
+    var armor = stunned ? '#6e6a68' : '#5c5451';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 124">' +
+      // 右手高舉彎刀（如方案 C 武士持刀姿態）
+      '<path d="M78 44 Q96 60 83 88 L76 85 Q85 63 72 50 Z" fill="#e3ecf2" stroke="#1c120d" stroke-width="2.8"/>' +
+      '<rect x="70" y="81" width="11" height="4.5" rx="1.5" transform="rotate(-18 75 83)" fill="#d6a342" stroke="#1c120d" stroke-width="2.2"/>' +
+      // 戰靴
+      '<ellipse cx="41" cy="113" rx="8" ry="4.8" fill="#2b2320" stroke="#1c120d" stroke-width="2.6"/>' +
+      '<ellipse cx="60" cy="112" rx="8" ry="4.8" fill="#2b2320" stroke="#1c120d" stroke-width="2.6"/>' +
+      // 鐵甲裙甲與紅緣魚鱗甲
+      '<path d="M27 107 C27 77 35 62 51 62 C67 62 75 77 74 107 C61 112 39 112 27 107 Z" fill="' + armor + '" stroke="#1c120d" stroke-width="3.3"/>' +
+      // 雙肩紅邊披膊
+      '<path d="M24 73 Q33 63 42 71 L39 85 Q29 83 24 73 Z" fill="' + trim + '" stroke="#1c120d" stroke-width="2.8"/>' +
+      '<path d="M77 73 Q68 63 59 71 L62 85 Q72 83 77 73 Z" fill="' + trim + '" stroke="#1c120d" stroke-width="2.8"/>' +
+      // 胸腹甲橫紋
+      '<rect x="34" y="70" width="34" height="26" rx="4" fill="#706764" stroke="#1c120d" stroke-width="2.6"/>' +
+      '<line x1="34" y1="79" x2="68" y2="79" stroke="' + trim + '" stroke-width="3.4"/>' +
+      '<line x1="34" y1="88" x2="68" y2="88" stroke="' + trim + '" stroke-width="3.4"/>' +
+      '<circle cx="51" cy="79" r="3.5" fill="#e0b24c" stroke="#1c120d" stroke-width="1.8"/>' +
+      '<circle cx="74" cy="85" r="4.8" fill="' + face + '" stroke="#1c120d" stroke-width="2.4"/>' +
+      // 紅纓鐵盔與護耳
+      '<path d="M46 5 C54 -1 64 4 67 18 C59 15 52 16 45 19 Z" fill="' + trim + '" stroke="#1c120d" stroke-width="2.8"/>' +
+      '<path d="M26 41 C26 17 76 17 76 41 L81 50 L21 50 Z" fill="#78706d" stroke="#1c120d" stroke-width="3.2"/>' +
+      '<path d="M29 36 Q51 31 73 36 L75 43 Q51 38 27 43 Z" fill="' + trim + '" stroke="#1c120d" stroke-width="2.4"/>' +
+      // 威嚇赤紅鬼武面容
+      '<path d="M32 43 L70 43 L68 58 C68 66 60 70 51 70 C42 70 34 66 34 58 Z" fill="' + face + '" stroke="#1c120d" stroke-width="3.2"/>' +
+      '<path d="M37 48 L47 52" stroke="#1c120d" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M65 48 L55 52" stroke="#1c120d" stroke-width="3" stroke-linecap="round"/>' +
+      (stunned
+        ? '<path d="M39 53 L45 58 M45 53 L39 58 M57 53 L63 58 M63 53 L57 58" stroke="#1c120d" stroke-width="2.4"/>'
+        : '<circle cx="42" cy="55" r="2.8" fill="#fff587"/><circle cx="60" cy="55" r="2.8" fill="#fff587"/>') +
+      '<path d="M42 63 Q51 59 60 63" fill="none" stroke="#1c120d" stroke-width="2.6" stroke-linecap="round"/>' +
+      '</svg>';
+  }
+
+  // 5. 全套方案 C 手繪感方形圖示（左下 4 戰技 ＋ 右上 5 工具按鈕 ＋ 左上數值小圖示）
+  var ICONS = {
+    // 左下 4 戰技（嚴格參照方案 C 左下角 4 張發光木框圖卡）
+    debate: svgUrl(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">' +
+      '<defs><radialGradient id="g1" cx="50%" cy="45%" r="58%"><stop offset="0" stop-color="#fff1a8"/><stop offset="0.55" stop-color="#c97b2c"/><stop offset="1" stop-color="#4d2711"/></radialGradient></defs>' +
+      '<rect width="72" height="72" rx="10" fill="url(#g1)"/>' +
+      '<path d="M14 54 L54 14 M44 14 H54 V24" fill="none" stroke="#fff9de" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M58 54 L18 14 M28 14 H18 V24" fill="none" stroke="#3b1b08" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="36" cy="36" r="8" fill="#ffe680" stroke="#3b1b08" stroke-width="3"/>' +
+      '</svg>'
+    ),
+    shield: svgUrl(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">' +
+      '<defs><radialGradient id="g2" cx="50%" cy="48%" r="58%"><stop offset="0" stop-color="#9cf2e0"/><stop offset="0.6" stop-color="#2b7566"/><stop offset="1" stop-color="#153b34"/></radialGradient></defs>' +
+      '<rect width="72" height="72" rx="10" fill="url(#g2)"/>' +
+      '<path d="M36 10 L57 19 V35 C57 49 47 58 36 63 C25 58 15 49 15 35 V19 Z" fill="#f5e1a4" stroke="#26170b" stroke-width="3.6"/>' +
+      '<path d="M36 16 L51 23 V35 C51 45 44 52 36 56 C28 52 21 45 21 35 V23 Z" fill="#2c7d6c" stroke="#18453b" stroke-width="2.4"/>' +
+      '<path d="M36 23 L44 38 H28 Z" fill="#fff3c4"/>' +
+      '</svg>'
+    ),
+    cleanse: svgUrl(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">' +
+      '<defs><radialGradient id="g3" cx="50%" cy="48%" r="58%"><stop offset="0" stop-color="#fff0ad"/><stop offset="0.58" stop-color="#b86b25"/><stop offset="1" stop-color="#47230d"/></radialGradient></defs>' +
+      '<rect width="72" height="72" rx="10" fill="url(#g3)"/>' +
+      '<path d="M20 52 C14 40 22 26 28 20 C26 32 32 36 36 44 C40 36 46 32 44 20 C50 26 58 40 52 52 Z" fill="rgba(255,238,165,0.75)"/>' +
+      '<circle cx="36" cy="27" r="7.5" fill="#4a2610"/><path d="M24 56 C25 41 30 36 36 36 C42 36 47 41 48 56 Z" fill="#4a2610"/>' +
+      '<path d="M26 56 Q36 61 46 56" fill="none" stroke="#ffe891" stroke-width="3" stroke-linecap="round"/>' +
+      '</svg>'
+    ),
+    brush: svgUrl(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">' +
+      '<defs><radialGradient id="g4" cx="50%" cy="50%" r="58%"><stop offset="0" stop-color="#fff4bd"/><stop offset="0.58" stop-color="#bf7c26"/><stop offset="1" stop-color="#4a280e"/></radialGradient></defs>' +
+      '<rect width="72" height="72" rx="10" fill="url(#g4)"/>' +
+      '<path d="M49 11 L60 22 L33 49 L22 38 Z" fill="#d99f52" stroke="#2e1808" stroke-width="3.4" stroke-linejoin="round"/>' +
+      '<path d="M22 38 L33 49 C27 57 18 60 12 59 C13 52 16 44 22 38 Z" fill="#241811" stroke="#fff3c4" stroke-width="2"/>' +
+      '<circle cx="48" cy="48" r="3" fill="#fff6cc"/><circle cx="22" cy="22" r="2.5" fill="#fff6cc"/>' +
+      '</svg>'
+    ),
+    // 右上 4 圖示＋齒輪（嚴格參照方案 C 右上角雙劍／三向藍箭／書卷毛筆／金蓮經台＋齒輪）
+    topGuide: svgUrl(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+      '<rect width="64" height="64" rx="9" fill="#6b4426"/>' +
+      '<path d="M14 48 L48 14 M40 14 H48 V22" fill="none" stroke="#ffd970" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M50 48 L16 14 M24 14 H16 V22" fill="none" stroke="#f5ead0" stroke-width="4.5" stroke-linecap="round"/>' +
+      '</svg>'
+    ),
+    topRoute: svgUrl(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+      '<rect width="64" height="64" rx="9" fill="#235c5c"/>' +
+      '<path d="M32 52 V14 M25 21 L32 13 L39 21" fill="none" stroke="#ffe27a" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M32 38 L15 25 M15 33 V25 H23" fill="none" stroke="#8ce8ff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M32 38 L49 25 M49 33 V25 H41" fill="none" stroke="#8ce8ff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '</svg>'
+    ),
+    topScroll: svgUrl(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+      '<rect width="64" height="64" rx="9" fill="#6e4326"/>' +
+      '<path d="M15 14 H43 L47 50 H19 Z" fill="#faeccf" stroke="#2e190b" stroke-width="3"/>' +
+      '<line x1="23" y1="24" x2="39" y2="24" stroke="#8c6843" stroke-width="2.6"/>' +
+      '<line x1="24" y1="32" x2="40" y2="32" stroke="#8c6843" stroke-width="2.6"/>' +
+      '<path d="M38 44 L52 18 L56 21 L42 47 Z" fill="#c94538" stroke="#2e190b" stroke-width="2.4"/>' +
+      '</svg>'
+    ),
+    topExam: svgUrl(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+      '<defs><radialGradient id="ge" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#ffe896"/><stop offset="1" stop-color="#693224"/></radialGradient></defs>' +
+      '<rect width="64" height="64" rx="9" fill="url(#ge)"/>' +
+      '<path d="M32 13 C38 22 40 30 32 38 C24 30 26 22 32 13 Z" fill="#fff4bd" stroke="#3b1b0e" stroke-width="2.5"/>' +
+      '<path d="M18 28 C25 29 29 33 32 39 C24 39 18 35 18 28 Z" fill="#ffd86b" stroke="#3b1b0e" stroke-width="2.2"/>' +
+      '<path d="M46 28 C39 29 35 33 32 39 C40 39 46 35 46 28 Z" fill="#ffd86b" stroke="#3b1b0e" stroke-width="2.2"/>' +
+      '<path d="M14 45 L32 51 L50 45 L46 39 L32 43 L18 39 Z" fill="#f7e7c4" stroke="#3b1b0e" stroke-width="2.5"/>' +
+      '</svg>'
+    ),
+    gear: svgUrl(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+      '<circle cx="32" cy="32" r="13" fill="none" stroke="#3b2210" stroke-width="9"/>' +
+      '<path d="M32 8 V16 M32 48 V56 M8 32 H16 M48 32 H56 M15 15 L21 21 M43 43 L49 49 M49 15 L43 21 M21 43 L15 49" stroke="#3b2210" stroke-width="7" stroke-linecap="round"/>' +
+      '<circle cx="32" cy="32" r="12" fill="none" stroke="#e0b379" stroke-width="5"/>' +
+      '<circle cx="32" cy="32" r="5.5" fill="#3b2210"/>' +
+      '</svg>'
+    ),
+    statHeart: svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 28 C16 28 4 20 4 11 C4 6.5 7.5 3.5 11.5 3.5 C14 3.5 15.5 5 16 6.5 C16.5 5 18 3.5 20.5 3.5 C24.5 3.5 28 6.5 28 11 C28 20 16 28 16 28 Z" fill="#eb5347" stroke="#2b120e" stroke-width="2.4"/><circle cx="10.5" cy="9.5" r="2.2" fill="rgba(255,255,255,0.45)"/></svg>'),
+    statShield: svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 3 L27 7.5 V15.5 C27 22.5 22 27 16 29.5 C10 27 5 22.5 5 15.5 V7.5 Z" fill="#529ee8" stroke="#162942" stroke-width="2.4"/><path d="M16 5.5 V26.8 C20.5 24.6 24.2 20.8 24.2 15.2 V9.2 Z" fill="rgba(255,255,255,0.22)"/></svg>'),
+    statSword: svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M7 25 L25 7 L27 5 L25 11 L11 25 Z" fill="#dce6ed" stroke="#24170e" stroke-width="2"/><path d="M6 20 L12 26 M5 27 L9 23" stroke="#e8b84b" stroke-width="3" stroke-linecap="round"/></svg>'),
+    ultimate: svgUrl(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">' +
+      '<defs><radialGradient id="gu" cx="50%" cy="42%" r="60%"><stop offset="0" stop-color="#fffbe0"/><stop offset="0.48" stop-color="#f2b629"/><stop offset="1" stop-color="#5c240e"/></radialGradient></defs>' +
+      '<rect width="72" height="72" rx="10" fill="url(#gu)"/>' +
+      '<path d="M36 7 L46 16 V48 L36 54 L26 48 V16 Z" fill="#fff6bd" stroke="#452208" stroke-width="3"/>' +
+      '<path d="M16 54 L56 54 L52 63 L20 63 Z" fill="#e09e24" stroke="#452208" stroke-width="2.6"/>' +
+      '<path d="M36 14 V44 M31 22 H41 M31 32 H41" stroke="#c96e12" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M12 28 L22 33 M60 28 L50 33 M16 14 L24 21 M56 14 L48 21" stroke="#fffce8" stroke-width="2.8" stroke-linecap="round"/>' +
+      '</svg>'
+    ),
+    lock: svgUrl(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">' +
+      '<path d="M11 16 V11 C11 6.8 14 4 18 4 C22 4 25 6.8 25 11 V16" fill="none" stroke="#d9aa6c" stroke-width="3.6" stroke-linecap="round"/>' +
+      '<rect x="7" y="15" width="22" height="17" rx="4" fill="#6b4423" stroke="#ffd88a" stroke-width="2.4"/>' +
+      '<circle cx="18" cy="22.5" r="2.6" fill="#ffd88a"/><line x1="18" y1="24" x2="18" y2="28" stroke="#ffd88a" stroke-width="2.4" stroke-linecap="round"/>' +
+      '</svg>'
+    ),
+    pedestalStone: svgUrl(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 96">' +
+      '<ellipse cx="110" cy="66" rx="96" ry="26" fill="rgba(0,0,0,0.45)"/>' +
+      '<polygon points="14,38 110,72 110,92 14,58" fill="#a89d8a" stroke="#36291e" stroke-width="2"/>' +
+      '<polygon points="206,38 110,72 110,92 206,58" fill="#827868" stroke="#36291e" stroke-width="2"/>' +
+      '<polygon points="110,6 206,38 110,72 14,38" fill="#e2d9c7" stroke="#4f4132" stroke-width="2.2"/>' +
+      '<polyline points="56,24 104,42 156,26" fill="none" stroke="rgba(105,92,74,0.45)" stroke-width="2"/>' +
+      '<ellipse cx="110" cy="38" rx="54" ry="18" fill="none" stroke="rgba(120,235,195,0.6)" stroke-width="2.5"/>' +
+      '</svg>'
+    ),
+    pedestalCrimson: svgUrl(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 96">' +
+      '<ellipse cx="110" cy="66" rx="96" ry="26" fill="rgba(0,0,0,0.48)"/>' +
+      '<polygon points="14,38 110,72 110,92 14,58" fill="#856544" stroke="#302015" stroke-width="2"/>' +
+      '<polygon points="206,38 110,72 110,92 206,58" fill="#634a31" stroke="#302015" stroke-width="2"/>' +
+      '<polygon points="110,6 206,38 110,72 14,38" fill="#b38f64" stroke="#473321" stroke-width="2.2"/>' +
+      '<ellipse cx="110" cy="39" rx="64" ry="21" fill="rgba(148,18,40,0.58)"/>' +
+      '<ellipse cx="110" cy="39" rx="46" ry="14" fill="none" stroke="rgba(255,98,92,0.75)" stroke-width="2.5" stroke-dasharray="7 5"/>' +
+      '</svg>'
+    )
+  };
+
+  var pSvg = buildScholarPawnSvg('#7ab4d6', '#4a7fa3', '#fcf3de', '#f2c452');
+  var aSvg = buildScholarPawnSvg('#c99d66', '#8f6538', '#f7ead0', '#605852');
+  var eSvg = buildEnemyPawnSvg(false);
+
+  window.CQSprites = {
+    portraitScholarUrl: svgUrl(PORTRAIT_SCHOLAR_SVG),
+    portraitEnemyUrl: svgUrl(PORTRAIT_ENEMY_SVG),
+    playerPawnUrl: svgUrl(pSvg),
+    allyPawnUrl: svgUrl(aSvg),
+    enemyPawnUrl: svgUrl(eSvg),
+    playerImg: makeImg(pSvg),
+    allyImg: makeImg(aSvg),
+    enemyImg: makeImg(eSvg),
+    enemyStunImg: makeImg(buildEnemyPawnSvg(true)),
+    icons: ICONS
+  };
+})();
+
+</script>
+<script>/* ===== js/iso.js ===== */
+/* 《春秋問道戰棋》— 嚴格還原方案 C 原圖的 2.5D 等距立體戰棋渲染引擎（高清旗艦版）
+   - 實心 52px 厚切地台石基 ＋ 等距柔和落影
+   - 手繪感不規則多邊形裂紋石板路 ＋ 青苔黃土塊自然交錯
+   - 無縫連貫「端柱＋回紋浮雕」建築石屏牆（相鄰牆格自動接合無縫隙！）
+   - 雙層金座尖頂篆紋發光石碑 ＋ 凹陷深淵暗紅流雲漩渦 ＋ 地面篆印符磚 ＋ 3/4 立體棋子 */
+(function () {
+  function IsoBoard(canvas) {
+    this.cv = canvas;
+    this.W = 1160;
+    this.H = 690;
+    canvas.width = this.W;
+    canvas.height = this.H;
+    this.ctx = canvas.getContext('2d');
+    this.t = 0;
+    this.state = null;
+    this.hover = null;
+    this.raf = null;
+    this.fx = [];
+  }
+
+  IsoBoard.prototype.metrics = function (size) {
+    var tw = size >= 7 ? 128 : 148;
+    var th = Math.round(tw * 0.515);
+    var ox = this.W / 2;
+    var oy = size >= 7 ? 110 : 116;
+    return { tw: tw, th: th, ox: ox, oy: oy, slabH: size >= 7 ? 46 : 52 };
+  };
+
+  IsoBoard.prototype.toIso = function (gx, gy, size) {
+    var m = this.metrics(size);
+    return {
+      x: m.ox + (gx - gy) * (m.tw / 2),
+      y: m.oy + (gx + gy) * (m.th / 2)
+    };
+  };
+
+  IsoBoard.prototype.screenToGrid = function (clientX, clientY, size) {
+    var r = this.cv.getBoundingClientRect();
+    var mx = (clientX - r.left) * this.W / r.width;
+    var my = (clientY - r.top) * this.H / r.height;
+    var m = this.metrics(size);
+    var dx = mx - m.ox;
+    var dy = my - m.oy;
+    var gx = Math.floor((dx / (m.tw / 2) + dy / (m.th / 2)) / 2);
+    var gy = Math.floor((dy / (m.th / 2) - dx / (m.tw / 2)) / 2);
+    return { x: gx, y: gy };
+  };
+
+  IsoBoard.prototype.addBurst = function (gx, gy, col, kind) {
+    this.fx.push({ x: gx, y: gy, life: 28, max: 28, col: col || '#ffd859', kind: kind || 'ring' });
+  };
+
+  IsoBoard.prototype.start = function () {
+    var self = this;
+    if (self.raf) return;
+    function loop() {
+      self.raf = requestAnimationFrame(loop);
+      self.t += 0.045;
+      for (var i = self.fx.length - 1; i >= 0; i--) {
+        self.fx[i].life--;
+        if (self.fx[i].life <= 0) self.fx.splice(i, 1);
+      }
+      if (self.state) self.draw();
+    }
+    self.raf = requestAnimationFrame(loop);
+  };
+
+  IsoBoard.prototype.stop = function () {
+    if (this.raf) cancelAnimationFrame(this.raf);
+    this.raf = null;
+  };
+
+  function drawPrism(ctx, cx, cy, tw, th, h, topC, leftC, rightC, strokeC) {
+    var hw = tw / 2, hh = th / 2;
+    if (h > 0) {
+      ctx.beginPath();
+      ctx.moveTo(cx - hw, cy + hh);
+      ctx.lineTo(cx, cy + th);
+      ctx.lineTo(cx, cy + th + h);
+      ctx.lineTo(cx - hw, cy + hh + h);
+      ctx.closePath();
+      ctx.fillStyle = leftC; ctx.fill();
+      ctx.strokeStyle = strokeC || 'rgba(42,32,24,0.55)'; ctx.lineWidth = 1.3; ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(cx + hw, cy + hh);
+      ctx.lineTo(cx, cy + th);
+      ctx.lineTo(cx, cy + th + h);
+      ctx.lineTo(cx + hw, cy + hh + h);
+      ctx.closePath();
+      ctx.fillStyle = rightC; ctx.fill(); ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + hw, cy + hh);
+    ctx.lineTo(cx, cy + th);
+    ctx.lineTo(cx - hw, cy + hh);
+    ctx.closePath();
+    ctx.fillStyle = topC; ctx.fill();
+    ctx.strokeStyle = strokeC || 'rgba(58,46,34,0.45)'; ctx.lineWidth = 1.3; ctx.stroke();
+  }
+
+  // 繪製地台厚切外緣與不規則多邊形石板／青苔黃土頂面（嚴格還原方案 C 地磚質感）
+  function drawBoardTile(ctx, cx, cy, m, isLeftRim, isRightRim, topC, leftC, rightC, isStone, isHazard, seed) {
+    var hw = m.tw / 2, hh = m.th / 2, H = m.slabH;
+    // 左前厚切石壁／土壁
+    if (isLeftRim) {
+      ctx.beginPath();
+      ctx.moveTo(cx - hw, cy + hh);
+      ctx.lineTo(cx, cy + m.th);
+      ctx.lineTo(cx, cy + m.th + H);
+      ctx.lineTo(cx - hw, cy + hh + H);
+      ctx.closePath();
+      ctx.fillStyle = leftC; ctx.fill();
+      ctx.strokeStyle = 'rgba(34,24,17,0.68)'; ctx.lineWidth = 1.4; ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(cx - hw, cy + hh + H * 0.36); ctx.lineTo(cx, cy + m.th + H * 0.36);
+      if (isStone) {
+        ctx.moveTo(cx - hw * 0.48, cy + hh * 1.52); ctx.lineTo(cx - hw * 0.48, cy + hh * 1.52 + H * 0.36);
+      }
+      ctx.stroke();
+    }
+    // 右前厚切石壁／土壁
+    if (isRightRim) {
+      ctx.beginPath();
+      ctx.moveTo(cx + hw, cy + hh);
+      ctx.lineTo(cx, cy + m.th);
+      ctx.lineTo(cx, cy + thVal(m) + H);
+      ctx.lineTo(cx + hw, cy + hh + H);
+      ctx.closePath();
+      ctx.fillStyle = rightC; ctx.fill();
+      ctx.strokeStyle = 'rgba(34,24,17,0.68)'; ctx.lineWidth = 1.4; ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(0,0,0,0.2)'; ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(cx + hw, cy + hh + H * 0.36); ctx.lineTo(cx, cy + m.th + H * 0.36);
+      ctx.stroke();
+    }
+
+    // 頂面菱形底色
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + hw, cy + hh);
+    ctx.lineTo(cx, cy + m.th);
+    ctx.lineTo(cx - hw, cy + hh);
+    ctx.closePath();
+    ctx.fillStyle = topC; ctx.fill();
+    ctx.clip();
+
+    function isoPt(u, v) {
+      return { x: cx + (u - v) * hw, y: cy + hh + (u + v) * hh };
+    }
+
+    if (isStone) {
+      // 不規則多邊形古石板紋（如方案 C 卵石／裂紋石板路！）
+      var sA = ((seed * 7) % 11 - 5) * 0.025;
+      var sB = ((seed * 13) % 11 - 5) * 0.025;
+      var c1 = isoPt(-0.08 + sA, -0.05 + sB);
+      var c2 = isoPt(0.16 - sB, 0.14 + sA);
+      var e1 = isoPt(-0.5, -0.12 + sA), e2 = isoPt(0.08 + sB, -0.5);
+      var e3 = isoPt(0.5, 0.08 - sA), e4 = isoPt(-0.1 + sB, 0.5), e5 = isoPt(-0.5, 0.24);
+
+      // 局部石塊色差
+      ctx.fillStyle = 'rgba(255,250,240,0.34)';
+      ctx.beginPath(); ctx.moveTo(e1.x, e1.y); ctx.lineTo(isoPt(-0.5, -0.5).x, isoPt(-0.5, -0.5).y); ctx.lineTo(e2.x, e2.y); ctx.lineTo(c1.x, c1.y); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(150,136,114,0.22)';
+      ctx.beginPath(); ctx.moveTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y); ctx.lineTo(e4.x, e4.y); ctx.lineTo(e5.x, e5.y); ctx.closePath(); ctx.fill();
+
+      // 石板灰縫
+      ctx.strokeStyle = 'rgba(105,92,74,0.48)';
+      ctx.lineWidth = 1.6; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(e1.x, e1.y); ctx.lineTo(c1.x, c1.y); ctx.lineTo(e2.x, e2.y);
+      ctx.moveTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y);
+      ctx.lineTo(e3.x, e3.y);
+      ctx.moveTo(c2.x, c2.y); ctx.lineTo(e4.x, e4.y);
+      ctx.moveTo(c1.x, c1.y); ctx.lineTo(e5.x, e5.y);
+      ctx.stroke();
+
+      // 石縫亮邊高光
+      ctx.strokeStyle = 'rgba(255,253,245,0.52)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx - hw + 3, cy + hh); ctx.lineTo(cx, cy + 2); ctx.lineTo(cx + hw - 3, cy + hh);
+      ctx.stroke();
+    } else if (!isHazard) {
+      // 青苔與黃土肌理（重現方案 C 邊角草苔泥土塊）
+      ctx.fillStyle = 'rgba(92,68,42,0.22)';
+      var d1 = isoPt(-0.2, 0.15), d2 = isoPt(0.22, -0.18);
+      ctx.beginPath(); ctx.ellipse(d1.x, d1.y, 16, 8, 0.2, 0, Math.PI * 2); ctx.fill();
+      if (seed % 2 === 0) {
+        ctx.fillStyle = 'rgba(132,158,78,0.68)';
+        ctx.beginPath(); ctx.ellipse(d2.x, d2.y, 17, 8.5, -0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(165,191,102,0.55)';
+        ctx.beginPath(); ctx.ellipse(d2.x - 3, d2.y - 1, 9, 4.5, -0.2, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(72,54,34,0.42)';
+      ctx.beginPath(); ctx.arc(cx - 9, cy + hh + 5, 2.3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + 12, cy + hh - 3, 1.9, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    // 頂面外框線
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + hw, cy + hh);
+    ctx.lineTo(cx, cy + m.th);
+    ctx.lineTo(cx - hw, cy + hh);
+    ctx.closePath();
+    ctx.strokeStyle = isStone ? 'rgba(92,80,64,0.52)' : 'rgba(68,50,32,0.55)';
+    ctx.lineWidth = 1.4; ctx.stroke();
+  }
+  function thVal(m) { return m.th; }
+
+  // 方案 C：無縫連貫「端柱＋回紋浮雕」建築石屏牆
+  function drawScreenWall(ctx, cx, cy, m, nb) {
+    var alongY = (nb.ym || nb.yp) && !(nb.xm || nb.xp);
+    var u0 = alongY ? -0.17 : (nb.xm ? -0.508 : -0.44);
+    var u1 = alongY ? 0.17 : (nb.xp ? 0.508 : 0.44);
+    var v0 = alongY ? (nb.ym ? -0.508 : -0.44) : -0.17;
+    var v1 = alongY ? (nb.yp ? 0.508 : 0.44) : 0.17;
+    var wH = 48;
+    var hw = m.tw / 2, hh = m.th / 2;
+    var baseCy = cy + hh;
+
+    function pt(u, v, z) {
+      return { x: cx + (u - v) * hw, y: baseCy + (u + v) * hh - z };
+    }
+
+    function box3d(au0, au1, av0, av1, z0, z1, topCol, leftCol, rightCol) {
+      var p00 = pt(au0, av0, z1), p10 = pt(au1, av0, z1), p11 = pt(au1, av1, z1), p01 = pt(au0, av1, z1);
+      var b10 = pt(au1, av0, z0), b11 = pt(au1, av1, z0), b01 = pt(au0, av1, z0);
+
+      ctx.beginPath();
+      ctx.moveTo(p01.x, p01.y); ctx.lineTo(p11.x, p11.y); ctx.lineTo(b11.x, b11.y); ctx.lineTo(b01.x, b01.y);
+      ctx.closePath();
+      ctx.fillStyle = leftCol; ctx.fill();
+      ctx.strokeStyle = '#4a3d2f'; ctx.lineWidth = 1.3; ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(p11.x, p11.y); ctx.lineTo(p10.x, p10.y); ctx.lineTo(b10.x, b10.y); ctx.lineTo(b11.x, b11.y);
+      ctx.closePath();
+      ctx.fillStyle = rightCol; ctx.fill(); ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(p00.x, p00.y); ctx.lineTo(p10.x, p10.y); ctx.lineTo(p11.x, p11.y); ctx.lineTo(p01.x, p01.y);
+      ctx.closePath();
+      ctx.fillStyle = topCol; ctx.fill(); ctx.stroke();
+    }
+
+    // 地面牆影
+    var s0 = pt(u0, v1, 0), s1 = pt(u1, v1, 0), s2 = pt(u1, v0, 0);
+    ctx.fillStyle = 'rgba(0,0,0,0.24)';
+    ctx.beginPath();
+    ctx.moveTo(s0.x - 5, s0.y + 5); ctx.lineTo(s1.x, s1.y + 8); ctx.lineTo(s2.x + 6, s2.y + 4); ctx.lineTo(s1.x, s1.y);
+    ctx.closePath(); ctx.fill();
+
+    // 主牆體與壓頂石簷
+    box3d(u0, u1, v0, v1, 0, wH - 5, '#e6dcc9', '#cfc1a9', '#a89980');
+    box3d(u0 - 0.015, u1 + 0.015, v0 - 0.015, v1 + 0.015, wH - 5, wH, '#f2ead9', '#ded1ba', '#b5a68d');
+
+    // 寬側面雙層雲雷回紋浮雕（完全對齊方案 C 石屏牆雕花！）
+    ctx.save();
+    ctx.strokeStyle = 'rgba(82,67,50,0.72)'; ctx.lineWidth = 1.35;
+    if (!alongY) {
+      var r1 = pt(u0 + 0.08, v1, wH - 9), r2 = pt(u1 - 0.08, v1, wH - 9);
+      var r3 = pt(u1 - 0.08, v1, 8), r4 = pt(u0 + 0.08, v1, 8);
+      ctx.beginPath(); ctx.moveTo(r1.x, r1.y); ctx.lineTo(r2.x, r2.y); ctx.lineTo(r3.x, r3.y); ctx.lineTo(r4.x, r4.y); ctx.closePath(); ctx.stroke();
+      // 內嵌回紋卷草幾何線
+      for (var k = -1; k <= 1; k += 2) {
+        var cA = pt(k * 0.16 - 0.09, v1, wH - 14), cB = pt(k * 0.16 + 0.09, v1, wH - 14);
+        var cC = pt(k * 0.16 + 0.09, v1, 14), cD = pt(k * 0.16 - 0.09, v1, 14);
+        var cM = pt(k * 0.16, v1, 24);
+        ctx.beginPath();
+        ctx.moveTo(cA.x, cA.y); ctx.lineTo(cB.x, cB.y); ctx.lineTo(cC.x, cC.y); ctx.lineTo(cD.x, cD.y);
+        ctx.lineTo(cD.x, (cA.y + cD.y) / 2); ctx.lineTo(cM.x, cM.y);
+        ctx.stroke();
+      }
+      // 自由端微凸石柱頭（如方案 C 牆端立柱）
+      if (!nb.xm) box3d(u0 - 0.03, u0 + 0.10, v0 - 0.03, v1 + 0.03, 0, wH + 4, '#f5eee0', '#d8cab2', '#b0a188');
+      if (!nb.xp) box3d(u1 - 0.10, u1 + 0.03, v0 - 0.03, v1 + 0.03, 0, wH + 4, '#f5eee0', '#d8cab2', '#b0a188');
+    } else {
+      var q1 = pt(u1, v0 + 0.08, wH - 9), q2 = pt(u1, v1 - 0.08, wH - 9);
+      var q3 = pt(u1, v1 - 0.08, 8), q4 = pt(u1, v0 + 0.08, 8);
+      ctx.beginPath(); ctx.moveTo(q1.x, q1.y); ctx.lineTo(q2.x, q2.y); ctx.lineTo(q3.x, q3.y); ctx.lineTo(q4.x, q4.y); ctx.closePath(); ctx.stroke();
+      for (var k2 = -1; k2 <= 1; k2 += 2) {
+        var dA = pt(u1, k2 * 0.16 - 0.09, wH - 14), dB = pt(u1, k2 * 0.16 + 0.09, wH - 14);
+        var dC = pt(u1, k2 * 0.16 + 0.09, 14), dD = pt(u1, k2 * 0.16 - 0.09, 14);
+        var dM = pt(u1, k2 * 0.16, 24);
+        ctx.beginPath();
+        ctx.moveTo(dA.x, dA.y); ctx.lineTo(dB.x, dB.y); ctx.lineTo(dC.x, dC.y); ctx.lineTo(dD.x, dD.y);
+        ctx.lineTo(dD.x, (dA.y + dD.y) / 2); ctx.lineTo(dM.x, dM.y);
+        ctx.stroke();
+      }
+      if (!nb.ym) box3d(u0 - 0.03, u1 + 0.03, v0 - 0.03, v0 + 0.10, 0, wH + 4, '#f5eee0', '#d8cab2', '#b0a188');
+      if (!nb.yp) box3d(u0 - 0.03, u1 + 0.03, v1 - 0.10, v1 + 0.03, 0, wH + 4, '#f5eee0', '#d8cab2', '#b0a188');
+    }
+    ctx.restore();
+  }
+
+  // 方案 C：深淵凹陷暗紅流雲漩渦（踏入觸發《論語》處境慎思考驗，答對當場淨化！）
+  function drawCrimsonMist(ctx, cx, cy, m, t, seed) {
+    var hw = m.tw / 2, hh = m.th / 2, my = cy + hh;
+    ctx.save();
+    // 柔和羽化深紅底影（如方案 C 雲霧自然漫過黃土邊緣！）
+    var baseG = ctx.createRadialGradient(cx, my, 4, cx, my, hw * 0.88);
+    baseG.addColorStop(0, 'rgba(62, 6, 18, 0.90)');
+    baseG.addColorStop(0.62, 'rgba(84, 10, 26, 0.72)');
+    baseG.addColorStop(1, 'rgba(62, 6, 18, 0)');
+    ctx.fillStyle = baseG;
+    ctx.beginPath(); ctx.ellipse(cx, my, hw * 0.90, hh * 0.92, 0, 0, Math.PI * 2); ctx.fill();
+
+    // 多層濃烈暗紅流雲團
+    for (var i = 0; i < 5; i++) {
+      var ang = t * 1.15 + i * 1.25 + seed;
+      var ox = Math.cos(ang) * (hw * 0.28), oy = Math.sin(ang) * (hh * 0.26);
+      var g = ctx.createRadialGradient(cx + ox, my + oy, 3, cx + ox, my + oy, hw * 0.64);
+      g.addColorStop(0, i % 2 === 0 ? 'rgba(214, 30, 60, 0.84)' : 'rgba(142, 14, 36, 0.86)');
+      g.addColorStop(0.58, 'rgba(96, 10, 26, 0.52)');
+      g.addColorStop(1, 'rgba(45, 4, 12, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.ellipse(cx + ox, my + oy, hw * 0.64, hh * 0.64, 0, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // 手繪感雙股赤紅漩渦煙帶
+    ctx.lineCap = 'round';
+    var wv = Math.sin(t * 2.1 + seed) * 6;
+    ctx.strokeStyle = 'rgba(242, 74, 102, 0.66)'; ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(cx - hw * 0.46, my + 4);
+    ctx.bezierCurveTo(cx - 12, my - 14 + wv, cx + 12, my + 15 - wv, cx + hw * 0.46, my - 4);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(96, 6, 22, 0.72)'; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(cx - hw * 0.30, my - 7);
+    ctx.bezierCurveTo(cx - 4, my + 10 - wv, cx + 10, my - 10 + wv, cx + hw * 0.32, my + 6);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 地面「文言詞印」符磚（古銅金邊篆印紋，讓每步移動直接連結《論語》字詞！）
+  function drawWordSeal(ctx, cx, cy, m, seal, t) {
+    var my = cy + m.th * 0.5;
+    ctx.save();
+    var pulse = 0.76 + Math.sin(t * 3.2) * 0.18;
+    ctx.fillStyle = seal.done ? 'rgba(58,158,118,0.24)' : 'rgba(255,214,92,0.28)';
+    ctx.strokeStyle = seal.done ? 'rgba(62,175,128,0.85)' : ('rgba(218,152,32,' + pulse + ')');
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.ellipse(cx, my, 30, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // 內圈印框
+    ctx.strokeStyle = seal.done ? 'rgba(42,130,95,0.65)' : 'rgba(168,104,18,0.65)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.ellipse(cx, my, 24, 11.5, 0, 0, Math.PI * 2); ctx.stroke();
+
+    ctx.fillStyle = seal.done ? '#1c5941' : '#593108';
+    ctx.font = 'bold 13.5px "Kaiti TC", "Noto Serif TC", serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(seal.done ? ('✔ ' + seal.w) : ('印・' + seal.w), cx, my + 0.5);
+    ctx.restore();
+  }
+
+  // 方案 C：雙層金座尖頂篆紋發光石碑
+  function drawGoldenStele(ctx, cx, cy, m, tg, t) {
+    var baseCy = cy + m.th * 0.5;
+    ctx.save();
+    var rad = tg.done ? 58 : 50 + Math.sin(t * 2.6) * 5;
+    var g = ctx.createRadialGradient(cx, baseCy, 5, cx, baseCy, rad);
+    g.addColorStop(0, tg.done ? 'rgba(110,248,192,0.85)' : 'rgba(255,216,72,0.88)');
+    g.addColorStop(0.55, tg.done ? 'rgba(72,205,152,0.32)' : 'rgba(255,188,42,0.34)');
+    g.addColorStop(1, 'rgba(255,214,74,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.ellipse(cx, baseCy, rad, rad * 0.52, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // 雙層階梯金座
+    drawPrism(ctx, cx, baseCy - 14, 52, 26, 8, '#f7cf56', '#d99d24', '#ad7812', '#6e4908');
+    drawPrism(ctx, cx, baseCy - 20, 40, 20, 7, '#ffe27a', '#e3aa29', '#b88216', '#6e4908');
+
+    // 高聳金碑柱身
+    var pH = 62, py = baseCy - 18 - pH;
+    drawPrism(ctx, cx, py, 30, 15, pH, '#fff8c4', '#ffdc59', '#df9c1d', '#754d08');
+
+    // 碑頂斜切金字塔冠（如方案 C 金碑頂部斜切高光！）
+    ctx.beginPath();
+    ctx.moveTo(cx, py - 7);
+    ctx.lineTo(cx + 15, py + 7.5);
+    ctx.lineTo(cx, py + 15);
+    ctx.lineTo(cx - 15, py + 7.5);
+    ctx.closePath();
+    ctx.fillStyle = '#fffbe0'; ctx.fill();
+    ctx.strokeStyle = '#8c5d0b'; ctx.lineWidth = 1.2; ctx.stroke();
+
+    // 碑身發光古篆銘文
+    ctx.save();
+    ctx.strokeStyle = '#fffef0'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+    for (var i = 0; i < 5; i++) {
+      var ry = py + 18 + i * 9.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - 8, ry - 1); ctx.lineTo(cx - 3, ry + 2);
+      ctx.moveTo(cx - 5, ry + 4); ctx.lineTo(cx - 2, ry + 5);
+      ctx.moveTo(cx + 3, ry + 2); ctx.lineTo(cx + 8, ry - 1);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 頂部清晰銘牌
+    var badgeY = py - 21;
+    ctx.fillStyle = tg.done ? 'rgba(22,88,64,0.94)' : 'rgba(54,32,14,0.93)';
+    ctx.strokeStyle = tg.done ? '#8bf2c9' : '#ffd863';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.roundRect(cx - 38, badgeY - 11, 76, 22, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = tg.done ? '#d4ffef' : '#fff4c2';
+    ctx.font = 'bold 13px "PingFang TC", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText((tg.done ? '✔ ' : '📜 ') + tg.label, cx, badgeY);
+  }
+
+  // 繪製 3/4 立體 Q 版人物棋子與腳下光環
+  function drawSpritePawn(ctx, img, cx, cy, m, label, isEnemy, extra, t) {
+    extra = extra || {};
+    var by = cy + m.th * 0.54;
+    var bob = Math.sin(t * 2.8 + cx * 0.04) * 2.2;
+
+    // 腳下柔和落影
+    ctx.fillStyle = 'rgba(15,10,8,0.46)';
+    ctx.beginPath(); ctx.ellipse(cx, by + 5, 24, 12, 0, 0, Math.PI * 2); ctx.fill();
+
+    if (extra.isPlayer) {
+      ctx.strokeStyle = 'rgba(255,224,115,0.88)'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.ellipse(cx, by + 3, 28, 14, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (extra.shield) {
+      ctx.strokeStyle = 'rgba(115,242,215,0.95)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(cx, by + 3, 33, 16.5, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (extra.attackable) {
+      ctx.strokeStyle = 'rgba(255,95,82,0.96)'; ctx.lineWidth = 3;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.ellipse(cx, by + 3, 34, 17, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    if (img && img.complete && img.naturalWidth > 0) {
+      ctx.drawImage(img, cx - 41, by - 91 + bob, 82, 98);
+    }
+
+    if (label) {
+      var ly = by - 96 + bob;
+      var bw = Math.max(68, label.length * 14 + 24);
+      ctx.fillStyle = isEnemy ? 'rgba(122,22,22,0.93)' : (extra.isPlayer ? 'rgba(28,74,96,0.94)' : 'rgba(92,62,32,0.93)');
+      ctx.strokeStyle = isEnemy ? '#ffa399' : (extra.isPlayer ? '#a6e8ff' : '#f2d399');
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.roundRect(cx - bw / 2, ly - 10.5, bw, 21, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff9eb';
+      ctx.font = 'bold 12.5px "PingFang TC", sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText((isEnemy ? '⚔ ' : '') + label, cx, ly);
+
+      if (isEnemy && extra.maxHp) {
+        var hpPct = Math.max(0, Math.min(1, (extra.hp || 0) / extra.maxHp));
+        var hpw = bw - 6, hpx = cx - hpw / 2, hpy = ly + 12;
+        ctx.fillStyle = '#291212';
+        ctx.fillRect(hpx - 1, hpy - 1, hpw + 2, 6);
+        ctx.fillStyle = hpPct > 0.5 ? '#eb4c42' : '#ff9f38';
+        ctx.fillRect(hpx, hpy, hpw * hpPct, 4);
+      }
+
+      // 開局第 0 回合給予玩家一目了然的操作引導標記！
+      if (extra.showStartHint) {
+        var hy = ly - 24 + Math.sin(t * 4) * 2.5;
+        ctx.fillStyle = 'rgba(42,122,92,0.95)';
+        ctx.strokeStyle = '#b5ffdf'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(cx - 56, hy - 10, 112, 20, 10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 11.5px "PingFang TC", sans-serif';
+        ctx.fillText('👇 點擊周圍亮格移動', cx, hy);
+      }
+    }
+  }
+
+  IsoBoard.prototype.draw = function () {
+    var ctx = this.ctx, st = this.state, t = this.t;
+    var N = st.size, m = this.metrics(N);
+    ctx.clearRect(0, 0, this.W, this.H);
+
+    // 等距菱形地台柔和底影（取代生硬黑橢圓，完美貼合 3D 厚地台底部！）
+    var pTop = this.toIso(0, 0, N), pRight = this.toIso(N - 1, 0, N);
+    var pBot = this.toIso(N - 1, N - 1, N), pLeft = this.toIso(0, N - 1, N);
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.68)';
+    ctx.shadowBlur = 34;
+    ctx.shadowOffsetY = 16;
+    ctx.fillStyle = 'rgba(18,14,11,0.58)';
+    ctx.beginPath();
+    ctx.moveTo(pTop.x, pTop.y + m.slabH + 8);
+    ctx.lineTo(pRight.x + m.tw / 2, pRight.y + m.th / 2 + m.slabH + 8);
+    ctx.lineTo(pBot.x, pBot.y + m.th + m.slabH + 10);
+    ctx.lineTo(pLeft.x - m.tw / 2, pLeft.y + m.th / 2 + m.slabH + 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // 第一輪：無縫繪製所有地磚、厚切外緣、深淵紅霧、文言詞印與可移動格高亮
+    for (var sum = 0; sum <= (N - 1) * 2; sum++) {
+      for (var x = 0; x < N; x++) {
+        var y = sum - x;
+        if (y < 0 || y >= N) continue;
+        var pt = this.toIso(x, y, N);
+        var hazard = st.hasHazard(x, y);
+        var isExit = (x === st.exit[0] && y === st.exit[1]);
+        var isDirtPatch = hazard || ((x === 0 || y === 0 || x === N - 1 || y === N - 1) && ((x * 3 + y * 5) % 3 === 0) && !st.isWall(x, y));
+        var isStone = !isDirtPatch;
+
+        var topC = isStone ? ((x + y) % 2 === 0 ? '#e3dac8' : '#d8cfbd') : ((x + y) % 2 === 0 ? '#b8966b' : '#a8875d');
+        var leftC = isStone ? '#a89d8a' : '#8c6d49';
+        var rightC = isStone ? '#857b6a' : '#6b5135';
+
+        if (isExit) {
+          topC = st.allDone ? '#48b88a' : '#8c857b';
+          leftC = st.allDone ? '#328c66' : '#6e685f';
+          rightC = st.allDone ? '#23664a' : '#544f48';
+        }
+
+        drawBoardTile(ctx, pt.x, pt.y, m, y === N - 1, x === N - 1, topC, leftC, rightC, isStone && !isExit, hazard, x * 13 + y * 19);
+
+        if (hazard) drawCrimsonMist(ctx, pt.x, pt.y, m, t, x * 5 + y * 9);
+
+        if (st.sealAt) {
+          var seal = st.sealAt(x, y);
+          if (seal) drawWordSeal(ctx, pt.x, pt.y, m, seal, t);
+        }
+
+        // 相鄰可移動／可論辯／可破霧高亮提示
+        var canMove = st.canMove(x, y);
+        var en = st.enemyAt(x, y);
+        if (canMove) {
+          ctx.beginPath();
+          ctx.moveTo(pt.x, pt.y + 4);
+          ctx.lineTo(pt.x + m.tw / 2 - 6, pt.y + m.th / 2);
+          ctx.lineTo(pt.x, pt.y + m.th - 4);
+          ctx.lineTo(pt.x - m.tw / 2 + 6, pt.y + m.th / 2);
+          ctx.closePath();
+          if (en) {
+            ctx.fillStyle = 'rgba(235,72,62,0.38)'; ctx.fill();
+            ctx.strokeStyle = '#ff9e94'; ctx.lineWidth = 2.6; ctx.stroke();
+          } else if (hazard) {
+            ctx.fillStyle = 'rgba(245,158,66,0.28)'; ctx.fill();
+            ctx.strokeStyle = '#ffd080'; ctx.lineWidth = 2.4; ctx.stroke();
+          } else {
+            ctx.fillStyle = 'rgba(90,218,178,0.30)'; ctx.fill();
+            ctx.strokeStyle = '#b4ffeb'; ctx.lineWidth = 2.5; ctx.stroke();
+            if (!seal && !st.targetAt(x, y) && !isExit) {
+              ctx.fillStyle = 'rgba(195,255,235,0.85)';
+              ctx.beginPath(); ctx.ellipse(pt.x, pt.y + m.th / 2, 6, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+        }
+
+        if (this.hover && this.hover.x === x && this.hover.y === y && !st.isWall(x, y)) {
+          ctx.beginPath();
+          ctx.moveTo(pt.x, pt.y + 2);
+          ctx.lineTo(pt.x + m.tw / 2 - 3, pt.y + m.th / 2);
+          ctx.lineTo(pt.x, pt.y + m.th - 2);
+          ctx.lineTo(pt.x - m.tw / 2 + 3, pt.y + m.th / 2);
+          ctx.closePath();
+          ctx.strokeStyle = '#ffe680'; ctx.lineWidth = 3; ctx.stroke();
+        }
+
+        if (isExit) {
+          if (st.allDone) {
+            var eg = ctx.createRadialGradient(pt.x, pt.y + m.th / 2, 4, pt.x, pt.y + m.th / 2, 48);
+            eg.addColorStop(0, 'rgba(130,255,205,0.88)');
+            eg.addColorStop(1, 'rgba(130,255,205,0)');
+            ctx.fillStyle = eg;
+            ctx.beginPath(); ctx.ellipse(pt.x, pt.y + m.th / 2, 46, 23, 0, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = '#fff9eb';
+          ctx.font = 'bold 14.5px "PingFang TC", sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText((st.allDone ? '✨ ' : '🔒 ') + st.exitName, pt.x, pt.y + m.th / 2);
+        }
+      }
+    }
+
+    // 第二輪：依深度由遠至近繪製無縫回紋石屏牆、雙層金碑與 3/4 立體人物棋子
+    for (var s2 = 0; s2 <= (N - 1) * 2; s2++) {
+      for (var x2 = 0; x2 < N; x2++) {
+        var y2 = s2 - x2;
+        if (y2 < 0 || y2 >= N) continue;
+        var pt2 = this.toIso(x2, y2, N);
+
+        if (st.isWall(x2, y2)) {
+          var inBoundsWall = function (wx, wy) {
+            return wx >= 0 && wy >= 0 && wx < N && wy < N && st.isWall(wx, wy);
+          };
+          drawScreenWall(ctx, pt2.x, pt2.y, m, {
+            xm: inBoundsWall(x2 - 1, y2), xp: inBoundsWall(x2 + 1, y2),
+            ym: inBoundsWall(x2, y2 - 1), yp: inBoundsWall(x2, y2 + 1)
+          });
+        }
+
+        var tg = st.targetAt(x2, y2);
+        if (tg) drawGoldenStele(ctx, pt2.x, pt2.y, m, tg, t);
+
+        if (st.ally && st.ally.x === x2 && st.ally.y === y2) {
+          drawSpritePawn(ctx, window.CQSprites.allyImg, pt2.x, pt2.y, m, st.ally.label, false, {}, t);
+        }
+
+        var en2 = st.enemyAt(x2, y2);
+        if (en2) {
+          var eImg = en2.stun > 0 ? window.CQSprites.enemyStunImg : window.CQSprites.enemyImg;
+          drawSpritePawn(ctx, eImg, pt2.x, pt2.y, m, en2.stun > 0 ? ('暈・' + en2.label) : en2.label, true, {
+            attackable: st.canMove(x2, y2),
+            hp: en2.hp != null ? en2.hp : 200,
+            maxHp: en2.maxHp || 200
+          }, t);
+        }
+
+        if (st.px === x2 && st.py === y2) {
+          drawSpritePawn(ctx, window.CQSprites.playerImg, pt2.x, pt2.y, m, st.playerName || '弟子', false, {
+            isPlayer: true,
+            shield: st.shield > 0,
+            showStartHint: st.turns === 0 && !st.previewOnly
+          }, t);
+        }
+      }
+    }
+
+    // 光柱與漣漪特效
+    for (var f = 0; f < this.fx.length; f++) {
+      var ef = this.fx[f];
+      var fp = this.toIso(ef.x, ef.y, N);
+      var prog = 1 - ef.life / ef.max;
+      ctx.save();
+      ctx.globalAlpha = 1 - prog;
+      if (ef.kind === 'beam') {
+        var bg = ctx.createLinearGradient(fp.x, fp.y - 180, fp.x, fp.y + 24);
+        bg.addColorStop(0, 'rgba(255,240,150,0)');
+        bg.addColorStop(1, ef.col);
+        ctx.fillStyle = bg;
+        ctx.fillRect(fp.x - 26 * (1 - prog * 0.4), fp.y - 180, 52 * (1 - prog * 0.4), 204);
+      } else {
+        ctx.strokeStyle = ef.col; ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.ellipse(fp.x, fp.y + m.th / 2, 20 + prog * 110, 10 + prog * 55, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  };
+
+  window.IsoBoard = IsoBoard;
+})();
+
+</script>
+<script>/* ===== js/teacher.js ===== */
+/* 《春秋問道戰棋》— 老師設定（密碼 yu1107，不作提示）、同場紀錄檢視、密碼更新工具與結果提交 */
+(function () {
+  var CS = window.CQState;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function el(tag, cls, html) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+  function btn(txt, cls, fn) {
+    var b = el('button', 'cq-btn ' + (cls || ''), txt);
+    b.type = 'button';
+    b.addEventListener('click', fn);
+    return b;
+  }
+  function toast(txt) {
+    var old = document.querySelectorAll('.toast');
+    for (var i = 0; i < old.length; i++) old[i].remove();
+    var t = el('div', 'toast', esc(txt));
+    document.body.appendChild(t);
+    setTimeout(function () { if (t.parentNode) t.remove(); }, 2500);
+  }
+  function copyText(txt) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt);
+      else {
+        var ta = document.createElement('textarea'); ta.value = txt;
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      }
+    } catch (e) {}
+    toast('已複製到剪貼簿！');
+  }
+  function modal(content, opts) {
+    opts = opts || {};
+    var back = el('div', 'modal-back');
+    var box = el('div', 'modal scroll-card');
+    if (typeof content === 'string') box.innerHTML = content; else box.appendChild(content);
+    back.appendChild(box);
+    function close() { if (back.parentNode) back.remove(); if (opts.onClose) opts.onClose(); }
+    if (!opts.sticky) back.addEventListener('click', function (e) { if (e.target === back) close(); });
+    if (!opts.noClose) {
+      var r = el('div', 'row center'); r.style.marginTop = '12px';
+      r.appendChild(btn('關閉', 'secondary small', close));
+      box.appendChild(r);
+    }
+    document.body.appendChild(back);
+    return { close: close, box: box };
+  }
+
+  function openTeacherModal(onJump) {
+    var pwd = window.prompt('請輸入老師設定密碼：', '');
+    if (pwd == null) return;
+    if (pwd.trim() !== 'yu1107') { toast('密碼不正確。'); return; }
+
+    var set = CS.settings();
+    var wrap = el('div');
+    wrap.appendChild(el('h2', '', '老師設定'));
+    wrap.appendChild(el('p', 'small muted', '輸入「班別－人數」（例：5A－30）即視為同一場數，學生紀錄以「班別－人數－姓名」存檔。'));
+
+    var f = el('div', '', '<label>同場設定（班別－人數）：<input class="cq-input" id="tm_sk" value="' + esc(set.sessionKey) + '" placeholder="例：5A－30"></label>');
+    wrap.appendChild(f);
+
+    var r1 = el('div', 'row center'); r1.style.marginTop = '10px';
+    r1.appendChild(btn('儲存場數設定', '', function () {
+      set.sessionKey = f.querySelector('#tm_sk').value.trim().replace(/-/g, '－');
+      CS.saveSettings(set);
+      toast(set.sessionKey ? ('已設定場數：' + set.sessionKey) : '已清除場數設定');
+      m.close();
+    }));
+    r1.appendChild(btn('查看學生紀錄與答案', 'jade', function () { m.close(); openRecordsModal(); }));
+    wrap.appendChild(r1);
+
+    // 更新開啟密碼工具
+    wrap.appendChild(el('h3', '', '更新遊戲開啟密碼'));
+    var pBox = el('div', 'q-card', '<div class="small muted">輸入新開啟密碼以產生雜湊代碼，貼回 HTML 檔頂部的 <code>accessHash</code>（或直接修改 <code>newPassword</code>）：</div>' +
+      '<div class="row" style="margin-top:6px"><input class="cq-input" id="tm_npw" placeholder="輸入新開啟密碼" style="max-width:260px"></div><div class="small" id="tm_pwo" style="margin-top:6px"></div>');
+    pBox.querySelector('.row').appendChild(btn('產生加密代碼', 'secondary small', function () {
+      var np = pBox.querySelector('#tm_npw').value.trim();
+      if (!np) return toast('請輸入新密碼');
+      var line = 'accessHash: "' + window.hashAccessCode(np) + '"';
+      pBox.querySelector('#tm_pwo').innerHTML = '已複製：<code>' + line + '</code>';
+      copyText(line);
+    }));
+    wrap.appendChild(pBox);
+
+    wrap.appendChild(el('h3', '', '直接開啟教學環節'));
+    var jr = el('div', 'row center');
+    [['DSE 模擬卷', 'exam'], ['互動自動批改語譯小測', 'vocab']].forEach(function (p) {
+      jr.appendChild(btn(p[0], 'light small', function () { m.close(); onJump && onJump(p[1]); }));
+    });
+    wrap.appendChild(jr);
+
+    var m = modal(wrap);
+  }
+
+  function formatRecordText(r) {
+    var lines = [
+      '【學生紀錄】' + r.recordId + '（場數：' + (r.sessionKey || '未分場') + '｜' + (r.updatedAt || '') + '）',
+      '戰棋總分：' + r.score + '｜答對題數：' + (r.correctCount || 0) + '｜已解鎖秘技：' + (r.unlockedSkills || 0) + '/4｜總步數：' + r.totalTurns + '｜模擬卷：' + (r.examScore != null ? (r.examScore + '/8') : '未作答') +
+      (r.vocabScore ? ('｜語譯小測：' + r.vocabScore) : ''),
+      '--- 六局文字抉擇路線 ---'
+    ];
+    (r.choicesLog || []).forEach(function (c) { lines.push('  ' + c.stage + ' → ' + c.tag); });
+    lines.push('--- 棋盤與戰鬥問答明細 ---');
+    (r.scrollLog || []).forEach(function (s) { lines.push('  ' + s.stage + '：' + (s.ok ? '✔ 答對' : '✘ 答錯')); });
+    lines.push('--- DSE 模擬卷選擇題 ---');
+    (r.examLog || []).forEach(function (q, i) { lines.push('  Q' + (i + 1) + '：選「' + q.picked + '」' + (q.ok ? '（✔）' : '（✘ 正解：' + q.correct + '）')); });
+    lines.push('--- 短答題 ---');
+    lines.push('  短答一（利仁評價）：' + ((r.shortAnswers && r.shortAnswers.sq1) || '（未填）'));
+    lines.push('  短答二（父母之年）：' + ((r.shortAnswers && r.shortAnswers.sq2) || '（未填）'));
+    lines.push('  短答三（君子小人）：' + ((r.shortAnswers && r.shortAnswers.sq3) || '（未填）'));
+    if (r.vocabLog && r.vocabLog.length) {
+      lines.push('--- 互動語譯小測明細 ---');
+      r.vocabLog.forEach(function (v) { lines.push('  ' + v); });
+    }
+    return lines.join('\n');
+  }
+
+  function openRecordsModal() {
+    var all = CS.records();
+    var set = CS.settings();
+    var sessions = [];
+    all.forEach(function (r) { var sk = r.sessionKey || '未分場'; if (sessions.indexOf(sk) < 0) sessions.push(sk); });
+    var active = (set.sessionKey && sessions.indexOf(set.sessionKey) >= 0) ? set.sessionKey : 'ALL';
+
+    var wrap = el('div');
+    function render() {
+      wrap.innerHTML = '';
+      wrap.appendChild(el('h2', '', '學生遊玩紀錄與答案（班別－人數－姓名）'));
+      var fr = el('div', 'row');
+      var sel = el('select', 'cq-input'); sel.style.maxWidth = '280px';
+      sel.innerHTML = '<option value="ALL">全部場數（共 ' + all.length + ' 份）</option>' +
+        sessions.map(function (sk) {
+          var cnt = all.filter(function (r) { return (r.sessionKey || '未分場') === sk; }).length;
+          return '<option value="' + esc(sk) + '"' + (active === sk ? ' selected' : '') + '>場數：' + esc(sk) + '（' + cnt + ' 人）</option>';
+        }).join('');
+      sel.onchange = function () { active = sel.value; render(); };
+      fr.appendChild(sel);
+
+      var list = all.filter(function (r) { return active === 'ALL' || (r.sessionKey || '未分場') === active; });
+      if (list.length) {
+        fr.appendChild(btn('匯出本場全部紀錄', 'jade small', function () {
+          copyText(list.map(formatRecordText).join('\n\n==============================\n\n'));
+        }));
+      }
+      wrap.appendChild(fr);
+      if (!list.length) { wrap.appendChild(el('p', 'muted', '此場數暫無學生紀錄。')); return; }
+
+      list.forEach(function (r) {
+        var card = el('div', 'q-card');
+        card.innerHTML = '<div><b>' + esc(r.recordId) + '</b> <span class="tag jade">總分 ' + r.score + '</span></div>' +
+          '<div class="small muted">模擬卷：' + (r.examScore != null ? (r.examScore + '/8') : '未作答') +
+          (r.vocabScore ? ('｜語譯：' + esc(r.vocabScore)) : '') + '｜步數：' + r.totalTurns + '</div>';
+        var det = el('pre', 'small', esc(formatRecordText(r)));
+        det.style.display = 'none'; det.style.whiteSpace = 'pre-wrap'; det.style.background = '#f4ebd6'; det.style.padding = '8px';
+        var row = el('div', 'row');
+        row.appendChild(btn('展開／收起詳情', 'light small', function () { det.style.display = det.style.display === 'none' ? '' : 'none'; }));
+        row.appendChild(btn('複製此生報告', 'small', function () { copyText(formatRecordText(r)); }));
+        card.appendChild(row); card.appendChild(det);
+        wrap.appendChild(card);
+      });
+    }
+    render();
+    modal(wrap);
+  }
+
+  function submitRun(run) {
+    var rec = Object.assign({}, run, { updatedAt: new Date().toLocaleString('zh-Hant-HK') });
+    CS.saveRecord(rec);
+    if (typeof window.sayoSubmit === 'function') {
+      try { window.sayoSubmit(rec); toast('已提交「' + rec.recordId + '」的紀錄給老師！'); return; } catch (e) {}
+    }
+    copyText(formatRecordText(rec));
+  }
+
+  window.CQTeacher = {
+    esc: esc, el: el, btn: btn, toast: toast, copyText: copyText, modal: modal,
+    openTeacherModal: openTeacherModal, openRecordsModal: openRecordsModal, submitRun: submitRun
+  };
+})();
+
+</script>
+<script>/* ===== js/game.js ===== */
+/* 《春秋問道戰棋》— 方案 C 全畫面 2.5D 戰棋 × 獨立對戰畫面 × 漸進解鎖作弊秘技主程式
+   核心機制：
+   1. 漸進解鎖秘技：隨累計答對《論語》題數（2／5／9／14 題）逐步解鎖四大孔門秘技！
+   2. 獨立對戰畫面（Battle Screen）：與紅甲心魔交戰即切入 2.5D 對決舞台——
+      • 普通戰鬥：透過回答《論仁、論孝、論君子》學科問題揮出浩然劍氣，逐擊扣減敵人血量（HP）並集氣！
+      • 對戰秘技（作弊元素）：消耗浩然氣即可施展免答直斬、刪錯雙倍暴擊、吸血重創，乃至「一擊破執」瞬間秒殺心魔！ */
+(function () {
+  var D = window.CQ_DATA, CS = window.CQState, T = window.CQTeacher, SP = window.CQSprites;
+  var app = document.getElementById('app');
+  var iso = null;
+  var run = null;
+  var activeKeyHandler = null;
+
+  // 四大漸進解鎖秘技定義（答對愈多題，解鎖愈強作弊戰技！）
+  var SKILL_CATALOG = [
+    {
+      id: 'strike',
+      name: '當頭棒喝',
+      unlockAt: 2,
+      cost: 30,
+      boardCost: 0,
+      icon: SP.icons.debate,
+      battleDesc: '免答直斬敵方 100 HP',
+      boardDesc: '奇襲相鄰心魔（先扣50HP開戰）'
+    },
+    {
+      id: 'shield',
+      name: '克己護禮',
+      unlockAt: 5,
+      cost: 35,
+      boardCost: 35,
+      icon: SP.icons.shield,
+      battleDesc: '刪2錯項＋本擊200HP＋2盾',
+      boardDesc: '凝聚 2 層禮盾護身'
+    },
+    {
+      id: 'cleanse',
+      name: '微婉化境',
+      unlockAt: 9,
+      cost: 45,
+      boardCost: 45,
+      icon: SP.icons.cleanse,
+      battleDesc: '免答重創 150 HP＋回1血',
+      boardDesc: '淨化周圍紅霧＋震暈＋回1血'
+    },
+    {
+      id: 'ultimate',
+      name: '一擊破執',
+      unlockAt: 14,
+      cost: 60,
+      boardCost: 60,
+      icon: SP.icons.ultimate,
+      battleDesc: '終極作弊：直接秒殺心魔！',
+      boardDesc: '天光秒殺相鄰心魔／全場震暈'
+    }
+  ];
+
+  var actx = null;
+  function sfx(freq, dur, type) {
+    if (CS.settings().muted) return;
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || 'triangle'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.055, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
+      o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + dur + 0.02);
+    } catch (e) {}
+  }
+  function sfxFanfare() {
+    sfx(660, 0.10);
+    setTimeout(function () { sfx(880, 0.10); }, 90);
+    setTimeout(function () { sfx(1175, 0.22); }, 180);
+  }
+
+  function cleanupBoard() {
+    if (activeKeyHandler) {
+      window.removeEventListener('keydown', activeKeyHandler);
+      activeKeyHandler = null;
+    }
+    if (iso) { iso.stop(); iso = null; }
+  }
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  function isSkillUnlocked(sk) {
+    var cnt = run ? (run.correctCount || 0) : 0;
+    return cnt >= sk.unlockAt;
+  }
+
+  function countUnlockedSkills() {
+    var n = 0;
+    for (var i = 0; i < SKILL_CATALOG.length; i++) if (isSkillUnlocked(SKILL_CATALOG[i])) n++;
+    return n;
+  }
+
+  function nextUnlockTarget() {
+    var cnt = run ? (run.correctCount || 0) : 0;
+    for (var i = 0; i < SKILL_CATALOG.length; i++) {
+      if (cnt < SKILL_CATALOG[i].unlockAt) return SKILL_CATALOG[i];
+    }
+    return null;
+  }
+
+  // 每答對一題《論語》題目，累計答對數＋1，並即時檢查是否解鎖新秘技！
+  function registerCorrectAnswer() {
+    if (!run) return null;
+    var prev = countUnlockedSkills();
+    run.correctCount = (run.correctCount || 0) + 1;
+    var now = countUnlockedSkills();
+    run.unlockedSkills = now;
+    if (now > prev) {
+      var newly = SKILL_CATALOG[now - 1];
+      sfxFanfare();
+      T.toast('🎉 累計答對 ' + run.correctCount + ' 題！解鎖新秘技【' + newly.name + '】（' + newly.battleDesc + '）！');
+      return newly;
+    }
+    return null;
+  }
+
+  /* ---------- 十六章《論語》經卷彈窗 ---------- */
+  function openScripture() {
+    var wrap = T.el('div');
+    wrap.appendChild(T.el('div', 'title-badge', '《論仁、論孝、論君子》十六章經卷'));
+    wrap.appendChild(T.el('p', 'small muted', '點擊紅點字詞即可查看課文注釋。'));
+    wrap.appendChild(T.el('div', 'q-card', '<b>作者與文體特點：</b>' + T.esc(D.authorInfo)));
+    D.passages.forEach(function (sec) {
+      wrap.appendChild(T.el('h3', '', sec.sec));
+      sec.items.forEach(function (it) {
+        var html = T.esc(it.text);
+        (it.dots || []).forEach(function (w) {
+          var key = w.replace(/（.*）/, '');
+          var idx = html.indexOf(key);
+          if (idx >= 0) html = html.slice(0, idx) + '<span class="dot" data-w="' + T.esc(w) + '">' + key + '</span>' + html.slice(idx + key.length);
+        });
+        wrap.appendChild(T.el('div', 'q-card', '<div class="classical">' + html + '</div><div class="small muted">' + T.esc(it.src) + '</div>'));
+      });
+    });
+    var dots = wrap.querySelectorAll('.dot');
+    for (var i = 0; i < dots.length; i++) {
+      dots[i].onclick = function () {
+        var w = this.dataset.w; sfx(880, 0.07);
+        T.modal('<h3>字詞注釋：「' + T.esc(w) + '」</h3><p>' + T.esc(D.notes[w] || '') + '</p>');
+      };
+    }
+    T.modal(wrap);
+  }
+
+  /* ---------- 玩法與對戰秘技說明彈窗 ---------- */
+  function openHelpModal() {
+    T.modal(
+      '<div class="title-badge">戰棋移動、獨立戰鬥畫面與秘技解鎖說明</div>' +
+      '<div class="q-card"><b>① 棋盤移動與學科集氣：</b>點擊角色周圍亮綠框石磚移動。踏上<b>【印・字】</b>考核重點字詞（＋25氣）；踏入<b>【暗紅迷霧】</b>答對處境辨析可當場淨化紅霧（＋20氣）；踏上<b>【金色石碑】</b>點亮章旨即可開啟綠光通關大門！</div>' +
+      '<div class="q-card"><b>② 獨立對戰畫面（普通戰鬥 vs 作弊秘技）：</b>走近或點擊紅甲心魔即進入<b>對戰舞台</b>：<br>' +
+      '• <b>普通戰鬥</b>：回答《論語》題目揮出浩然劍氣，每答對一擊扣減心魔 <b>100 HP</b>（友軍顏淵在場再＋25 HP）並累積浩然氣！<br>' +
+      '• <b>對戰秘技（快速破敵作弊元素）</b>：消耗浩然氣可直接施展<b>免答直斬、刪二錯項雙倍暴擊、吸血重創</b>，乃至<b>「一擊破執」瞬間秒殺心魔</b>！</div>' +
+      '<div class="q-card"><b>③ 答題愈多、解鎖愈強秘技：</b><br>' +
+      '• 答對 <b>2 題</b>解鎖【當頭棒喝】｜答對 <b>5 題</b>解鎖【克己護禮】｜答對 <b>9 題</b>解鎖【微婉化境】｜答對 <b>14 題</b>解鎖終極秒殺技【一擊破執】！</div>'
+    );
+  }
+
+  /* ---------- 修養與秘技解鎖紀錄彈窗 ---------- */
+  function openRunStatsModal() {
+    var r = run || CS.newRun({ sessionKey: CS.settings().sessionKey, studentName: '孔門弟子' });
+    var wrap = T.el('div');
+    wrap.appendChild(T.el('div', 'title-badge', '孔門修養與秘技解鎖進度'));
+    wrap.appendChild(T.el('p', '', '<b>' + T.esc(r.recordId) + '</b>　｜　總分：<b>' + r.score + '</b>　｜　累計答對：<b>' + (r.correctCount || 0) + ' 題</b>　｜　已解鎖秘技：<b>' + countUnlockedSkills() + ' / 4</b>'));
+    var skStatus = SKILL_CATALOG.map(function (sk) {
+      var ok = (r.correctCount || 0) >= sk.unlockAt;
+      return (ok ? '✅ ' : '🔒 ') + '<b>' + sk.name + '</b>（需答對 ' + sk.unlockAt + ' 題）：' + sk.battleDesc;
+    }).join('<br>');
+    wrap.appendChild(T.el('div', 'q-card', '<b>四大孔門作弊秘技：</b><br><span class="small">' + skStatus + '</span>'));
+    var chHtml = r.choicesLog.length
+      ? r.choicesLog.map(function (c) { return '• ' + T.esc(c.stage) + ' → <b>' + T.esc(c.tag) + '</b>'; }).join('<br>')
+      : '（尚未作出戰前處境抉擇）';
+    wrap.appendChild(T.el('div', 'q-card', '<b>戰前處境抉擇路線：</b><br>' + chHtml));
+    var scHtml = r.scrollLog.length
+      ? r.scrollLog.map(function (s) { return (s.ok ? '✔ ' : '✘ ') + T.esc(s.stage); }).join('　｜　')
+      : '（尚未觸發問答）';
+    wrap.appendChild(T.el('div', 'q-card', '<b>棋盤與對戰問答明細：</b><br><span class="small">' + scHtml + '</span>'));
+    var row = T.el('div', 'row center');
+    row.appendChild(T.btn('前往 DSE 模擬卷', 'jade small', function () { m.close(); showExam(); }));
+    row.appendChild(T.btn('互動語譯小測', 'light small', function () { m.close(); showVocabTest(); }));
+    wrap.appendChild(row);
+    var m = T.modal(wrap);
+  }
+
+  /* ---------- 0. 開啟密碼門禁（預設 lpy12345） ---------- */
+  function isUnlocked() {
+    if (window.verifyAccessCode && window.verifyAccessCode('')) return true;
+    try { return window.sessionStorage.getItem('cq_unlocked') === '1'; } catch (e) { return false; }
+  }
+  function showAccessGate() {
+    if (isUnlocked()) return showTitle();
+    cleanupBoard(); app.innerHTML = '';
+    var vp = T.el('div', 'stage-viewport');
+    var box = T.el('div', 'c-frame center');
+    box.style.maxWidth = '500px'; box.style.width = '92%'; box.style.padding = '30px 26px';
+    box.innerHTML =
+      '<img src="' + SP.portraitScholarUrl + '" alt="" style="width:84px;height:84px;border-radius:12px;border:2.5px solid var(--wood-rim);margin-bottom:10px">' +
+      '<div style="font-size:36px;font-weight:bold;color:var(--gold);letter-spacing:3px">春秋問道戰棋</div>' +
+      '<p class="small" style="color:#ecd9ba;margin:6px 0 18px">《論仁、論孝、論君子》處境抉擇 × 2.5D 戰棋對戰</p>';
+    var inp = T.el('input', 'cq-input');
+    inp.type = 'password'; inp.placeholder = '請輸入開啟密碼進入';
+    inp.style.maxWidth = '300px'; inp.style.margin = '0 auto 14px'; inp.style.display = 'block';
+    box.appendChild(inp);
+    function go() {
+      if (window.verifyAccessCode && window.verifyAccessCode(inp.value)) {
+        try { window.sessionStorage.setItem('cq_unlocked', '1'); } catch (e) {}
+        sfx(880, 0.12); showTitle();
+      } else {
+        sfx(180, 0.14, 'sawtooth'); T.toast('開啟密碼不正確，請重新輸入。'); inp.value = ''; inp.focus();
+      }
+    }
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+    box.appendChild(T.btn('確認進入遊戲', '', go));
+    vp.appendChild(box);
+    app.appendChild(vp);
+  }
+
+  function buildTopRightHud(onQuizJump) {
+    var wrap = T.el('div', 'hud-topright-wrap');
+    var bar = T.el('div', 'hud-topright c-frame');
+    [
+      [SP.icons.topGuide, '玩法', openHelpModal],
+      [SP.icons.topRoute, '足跡', openRunStatsModal],
+      [SP.icons.topScroll, '經卷', openScripture],
+      [SP.icons.topExam, '測驗', onQuizJump]
+    ].forEach(function (it) {
+      var b = T.el('button', 'top-icon-card', '<img src="' + it[0] + '" alt=""><span>' + it[1] + '</span>');
+      b.onclick = it[2];
+      bar.appendChild(b);
+    });
+    wrap.appendChild(bar);
+
+    var gear = T.el('button', 'gear-standalone c-frame', '<img src="' + SP.icons.gear + '" alt="老師設定">');
+    gear.title = '老師設定';
+    gear.onclick = function () {
+      T.openTeacherModal(function (dest) {
+        run = run || CS.newRun({ sessionKey: CS.settings().sessionKey, studentName: '課堂示範' });
+        if (dest === 'exam') showExam(); else showVocabTest();
+      });
+    };
+    wrap.appendChild(gear);
+    return wrap;
+  }
+
+  function openQuizPickerModal() {
+    run = run || CS.newRun({ sessionKey: CS.settings().sessionKey, studentName: '自主溫習' });
+    var wrap = T.el('div', 'center');
+    wrap.appendChild(T.el('div', 'title-badge', '選擇《論仁、論孝、論君子》考核模式'));
+    wrap.appendChild(T.el('p', 'small muted', '除戰棋闖關外，亦可隨時進入模擬卷或互動語譯小測。'));
+    var r = T.el('div', 'row center');
+    r.appendChild(T.btn('DSE 模擬卷（8選＋3短答）', '', function () { m.close(); showExam(); }));
+    r.appendChild(T.btn('互動自動批改語譯小測', 'jade', function () { m.close(); showVocabTest(); }));
+    wrap.appendChild(r);
+    var m = T.modal(wrap);
+  }
+
+  /* ---------- 1. 主頁（方案 C 全畫面 2.5D 戰棋舞台預覽） ---------- */
+  function showTitle() {
+    cleanupBoard(); app.innerHTML = '';
+    var set = CS.settings();
+    var vp = T.el('div', 'stage-viewport');
+
+    var tlw = T.el('div', 'hud-topleft-wrap');
+    tlw.innerHTML =
+      '<div class="hud-topleft c-frame">' +
+        '<img class="hud-avatar" src="' + SP.portraitScholarUrl + '" alt="">' +
+        '<div class="hud-stats">' +
+          '<div class="hud-name">孔門弟子</div>' +
+          '<div class="hud-hp-row">' +
+            '<span class="stat-chip"><img src="' + SP.icons.statHeart + '" alt=""> 4</span>' +
+            '<span class="stat-chip"><img src="' + SP.icons.statShield + '" alt=""> 1</span>' +
+          '</div>' +
+          '<div class="qi-row"><img src="' + SP.icons.statSword + '" alt="">' +
+            '<div class="qi-bar-wrap"><div class="qi-bar-fill" style="width:75%"></div><div class="qi-bar-txt">浩然氣 75 / 100</div></div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    var sub = T.el('button', 'hud-subtab', '答題解鎖四大秘技');
+    sub.onclick = openHelpModal;
+    tlw.appendChild(sub);
+    vp.appendChild(tlw);
+
+    var tc = T.el('div', 'hud-topcenter');
+    tc.innerHTML =
+      '<div class="plaque-ear left">回</div>' +
+      '<div class="plaque-body">' +
+        '<div class="stage-title">春秋問道戰棋</div>' +
+        '<div class="stele-pips">' +
+          '<span class="pip-pill">《論仁・論孝・論君子》2.5D 戰棋 × 獨立對戰秘技</span>' +
+          (set.sessionKey ? ('<span class="pip-pill done">場數：' + T.esc(set.sessionKey) + '</span>') : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="plaque-ear right">回</div>';
+    vp.appendChild(tc);
+
+    vp.appendChild(buildTopRightHud(openQuizPickerModal));
+
+    var cv = document.createElement('canvas'); cv.className = 'iso-cv';
+    vp.appendChild(cv);
+
+    var blw = T.el('div', 'hud-botleft-wrap');
+    var tabs = T.el('div', 'dock-tabs');
+    var t1 = T.el('button', 'dock-tab active', '孔門秘技');
+    var t2 = T.el('button', 'dock-tab', '論語經卷'); t2.onclick = openScripture;
+    var t3 = T.el('button', 'dock-tab', '玩法圖例'); t3.onclick = openHelpModal;
+    tabs.appendChild(t1); tabs.appendChild(t2); tabs.appendChild(t3);
+    blw.appendChild(tabs);
+    var bl = T.el('div', 'hud-botleft c-frame');
+    bl.innerHTML = '<span class="dock-arrow">◀</span><div class="skill-row">' +
+      SKILL_CATALOG.map(function (s, idx) {
+        var locked = idx > 0;
+        return '<button class="skill-slot' + (locked ? ' locked' : '') + '" type="button">' +
+          '<img class="sk-main-ic" src="' + s.icon + '" alt="">' +
+          (locked ? '<img class="sk-lock-badge" src="' + SP.icons.lock + '" alt="">' : '') +
+          '<span class="sk-name">' + s.name + '</span>' +
+          '<span class="sk-cost">' + (locked ? ('答對' + s.unlockAt + '題') : '奇襲破敵') + '</span></button>';
+      }).join('') +
+      '</div><span class="dock-arrow">▶</span>';
+    bl.onclick = showCheckIn;
+    blw.appendChild(bl);
+    vp.appendChild(blw);
+
+    var brw = T.el('div', 'hud-botright-wrap');
+    brw.innerHTML = '<div class="turn-shoulder">三篇六局 <span class="turn-num-box">6</span></div>';
+    var br = T.el('div', 'hud-botright c-frame');
+    br.appendChild(T.btn('▶ 開始問道戰棋（三篇六局）', '', showCheckIn));
+    br.appendChild(T.btn('模擬卷', 'jade small', function () {
+      run = run || CS.newRun({ sessionKey: set.sessionKey, studentName: '自主練習' });
+      showExam();
+    }));
+    brw.appendChild(br);
+    vp.appendChild(brw);
+
+    app.appendChild(vp);
+
+    iso = new window.IsoBoard(cv);
+    iso.state = {
+      size: 6, px: 1, py: 3, playerName: '孔門弟子', shield: 1, turns: 1, previewOnly: true,
+      exit: [5, 3], exitName: '君子門', allDone: true,
+      ally: { x: 0, y: 1, label: '顏淵' },
+      isWall: function (x, y) { return (x === 1 && y === 1) || (x === 2 && y === 1) || (x === 3 && y === 4) || (x === 4 && y === 4); },
+      hasHazard: function (x, y) { return (x === 0 && y === 2) || (x === 3 && y === 0) || (x === 2 && y === 5); },
+      canMove: function (x, y) { return Math.abs(x - 1) + Math.abs(y - 3) === 1; },
+      sealAt: function (x, y) {
+        if (x === 0 && y === 4) return { w: '克己', done: false };
+        if (x === 4 && y === 2) return { w: '幾諫', done: false };
+        return null;
+      },
+      targetAt: function (x, y) {
+        if (x === 2 && y === 2) return { label: '安仁碑', done: false };
+        if (x === 4 && y === 0) return { label: '無違碑', done: false };
+        if (x === 5 && y === 2) return { label: '坦蕩碑', done: false };
+        if (x === 2 && y === 4) return { label: '義質碑', done: false };
+        return null;
+      },
+      enemyAt: function (x, y) {
+        if (x === 3 && y === 2) return { label: '不義財', stun: 0, hp: 200, maxHp: 200 };
+        if (x === 3 && y === 1) return { label: '言過行', stun: 0, hp: 300, maxHp: 300 };
+        return null;
+      }
+    };
+    cv.onclick = showCheckIn;
+    iso.start();
+  }
+
+  /* ---------- 2. 入場登記（班別－人數－姓名） ---------- */
+  function showCheckIn() {
+    var set = CS.settings();
+    var wrap = T.el('div');
+    wrap.appendChild(T.el('div', 'title-badge', '入場登記（班別－人數－姓名）'));
+    if (set.sessionKey) wrap.appendChild(T.el('p', '', '本場已由老師設定為：<b>' + T.esc(set.sessionKey) + '</b>'));
+    var f = T.el('div', '', '<div style="display:grid;gap:12px;margin:10px 0">' +
+      (set.sessionKey ? '' : '<label>班別－人數（例：5A－30）：<input class="cq-input" id="ci_sk" placeholder="例：5A－30"></label>') +
+      '<label>學生姓名：<input class="cq-input" id="ci_sn" placeholder="請輸入你的姓名"></label></div>');
+    wrap.appendChild(f);
+    var r = T.el('div', 'row center');
+    r.appendChild(T.btn('踏入第一局 →', '', function () {
+      var sk = set.sessionKey || f.querySelector('#ci_sk').value.trim().replace(/-/g, '－');
+      var sn = f.querySelector('#ci_sn').value.trim();
+      if (!sn) return T.toast('請先輸入學生姓名！');
+      m.close();
+      run = CS.newRun({ sessionKey: sk, studentName: sn });
+      launchStage(0);
+    }));
+    wrap.appendChild(r);
+    var m = T.modal(wrap);
+  }
+
+  /* ---------- 3. 正式戰棋關卡（全畫面舞台＋戰前抉擇＋獨立對戰畫面＋漸進解鎖秘技） ---------- */
+  function launchStage(idx) {
+    cleanupBoard();
+    if (idx >= D.stages.length) return showSummary();
+    run = run || CS.newRun({ sessionKey: CS.settings().sessionKey, studentName: '弟子' });
+    var stg = D.stages[idx];
+
+    startBoardWithMod(idx, { shield: 0, qi: 45, extraHazards: [] }, true);
+
+    var wrap = T.el('div');
+    wrap.appendChild(T.el('div', 'title-badge', stg.chapter + '・戰前處境抉擇'));
+    wrap.appendChild(T.el('div', 'clash-header',
+      '<img src="' + SP.portraitScholarUrl + '" alt="">' +
+      '<div><div style="font-size:19px;font-weight:bold">' + T.esc(stg.name) + '</div>' +
+      '<div class="small" style="margin-top:4px">' + T.esc(stg.story) + '</div></div>'));
+
+    stg.choices.forEach(function (ch, ci) {
+      var c = T.el('div', 'q-card');
+      c.innerHTML = '<div><b>' + T.esc(ch.label) + '</b></div>' +
+        '<div class="small muted" style="margin:4px 0 8px">⚡ 棋盤影響：' + T.esc(ch.effectDesc) + '</div>';
+      c.appendChild(T.btn('以此道入陣 →', ci === 0 ? 'jade small' : 'small', function () {
+        sfx(660, 0.08);
+        run.choicesLog.push({ stage: stg.name, tag: ch.tag });
+        m.close();
+        startBoardWithMod(idx, ch.mod || {}, false);
+      }));
+      wrap.appendChild(c);
+    });
+    var m = T.modal(wrap, { noClose: true, sticky: true });
+  }
+
+  function startBoardWithMod(idx, mod, previewOnly) {
+    cleanupBoard();
+    run = run || CS.newRun({ sessionKey: CS.settings().sessionKey, studentName: '弟子' });
+    mod = mod || {};
+    var stg = D.stages[idx];
+    var N = stg.size;
+    var px = stg.start[0], py = stg.start[1];
+    var maxPlayerHp = 4 + (mod.hpBonus || 0);
+    var hp = maxPlayerHp;
+    var shield = mod.shield || 0;
+    var qi = mod.qi != null ? mod.qi : 45;
+    var turns = 0, nextOrder = 0, busy = !!previewOnly, mistCursor = 0;
+    var collected = stg.targets.map(function () { return false; });
+    var hazards = stg.hazards.concat(mod.extraHazards || []).map(function (h) { return [h[0], h[1]]; });
+    var enemies = stg.enemies.map(function (e) {
+      var copy = Object.assign({}, e);
+      copy.maxHp = copy.maxHp || 200;
+      copy.hp = copy.maxHp;
+      return copy;
+    });
+    var seals = (stg.seals || []).map(function (s) { return Object.assign({ done: false }, s); });
+    var ally = mod.ally ? Object.assign({}, mod.ally) : null;
+    var chapterKey = idx <= 1 ? 'ren' : (idx <= 3 ? 'xiao' : 'junzi');
+    var deckPool = shuffle((D.combatDeck && D.combatDeck[chapterKey]) || []);
+    var deckCursor = 0;
+
+    var statusText = '點擊周圍【亮綠格】移動；走近紅甲心魔即切入【對戰畫面】，答題愈多解鎖愈強作弊秘技！';
+
+    app.innerHTML = '';
+    var vp = T.el('div', 'stage-viewport');
+
+    // 1. 左上角：方案 C 儒生立繪數值面板 ＋ 下懸「答題解鎖進度」牌
+    var tlw = T.el('div', 'hud-topleft-wrap');
+    tlw.innerHTML =
+      '<div class="hud-topleft c-frame">' +
+        '<img class="hud-avatar" src="' + SP.portraitScholarUrl + '" alt="">' +
+        '<div class="hud-stats">' +
+          '<div class="hud-name">' + T.esc(run.studentName) + '</div>' +
+          '<div class="hud-hp-row">' +
+            '<span class="stat-chip"><img src="' + SP.icons.statHeart + '" alt=""> <span id="ui_hp"></span></span>' +
+            '<span class="stat-chip"><img src="' + SP.icons.statShield + '" alt=""> <span id="ui_sh"></span></span>' +
+          '</div>' +
+          '<div class="qi-row"><img src="' + SP.icons.statSword + '" alt="">' +
+            '<div class="qi-bar-wrap"><div class="qi-bar-fill" id="ui_qif"></div><div class="qi-bar-txt" id="ui_qit"></div></div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    var subBtn = T.el('button', 'hud-subtab', '<span id="ui_unlock_pill"></span>');
+    subBtn.onclick = openRunStatsModal;
+    tlw.appendChild(subBtn);
+    vp.appendChild(tlw);
+
+    // 2. 頂部中央：回紋雙耳章節牌匾
+    var tc = T.el('div', 'hud-topcenter');
+    tc.innerHTML =
+      '<div class="plaque-ear left">回</div>' +
+      '<div class="plaque-body">' +
+        '<div class="stage-title">' + T.esc(stg.name) + '</div>' +
+        '<div class="stele-pips" id="ui_pips"></div>' +
+      '</div>' +
+      '<div class="plaque-ear right">回</div>';
+    vp.appendChild(tc);
+
+    // 3. 右上角：4 枚手繪圖示 ＋ 獨立齒輪
+    vp.appendChild(buildTopRightHud(openQuizPickerModal));
+
+    // 中央 2.5D 立體棋盤
+    var cv = document.createElement('canvas'); cv.className = 'iso-cv';
+    vp.appendChild(cv);
+
+    // 4. 左下角：方案 C 漸進解鎖孔門秘技塢
+    var blw = T.el('div', 'hud-botleft-wrap');
+    var tabs = T.el('div', 'dock-tabs');
+    var tabAct = T.el('button', 'dock-tab active', '孔門秘技');
+    var tabScr = T.el('button', 'dock-tab', '論語經卷'); tabScr.onclick = openScripture;
+    var tabRec = T.el('button', 'dock-tab', '修養紀錄'); tabRec.onclick = openRunStatsModal;
+    tabs.appendChild(tabAct); tabs.appendChild(tabScr); tabs.appendChild(tabRec);
+    blw.appendChild(tabs);
+
+    var bl = T.el('div', 'hud-botleft c-frame');
+    bl.innerHTML = '<span class="dock-arrow">◀</span><div class="skill-row" id="ui_skills"></div><span class="dock-arrow">▶</span>';
+    blw.appendChild(bl);
+    vp.appendChild(blw);
+
+    // 5. 右下角：方案 C 回合肩章 ＋ 行動提示 ＋ 重開／圖例／圓形調息鈕
+    var brw = T.el('div', 'hud-botright-wrap');
+    brw.innerHTML = '<div class="turn-shoulder">回合 <span class="turn-num-box" id="ui_turn">0</span></div>';
+    var br = T.el('div', 'hud-botright c-frame');
+    br.appendChild(T.el('div', 'status-tip', '')).id = 'ui_tip';
+
+    var resetBtn = T.el('button', 'br-sq-btn red', '<span style="font-size:17px">↺</span><span>重開</span>');
+    resetBtn.title = '重開本局';
+    resetBtn.onclick = function () { if (!busy) startBoardWithMod(idx, mod, false); };
+    br.appendChild(resetBtn);
+
+    var helpBtn = T.el('button', 'br-sq-btn blue', '<span style="font-size:16px">？</span><span>圖例</span>');
+    helpBtn.title = '查看戰鬥與秘技說明';
+    helpBtn.onclick = openHelpModal;
+    br.appendChild(helpBtn);
+
+    var waitBtn = T.el('button', 'round-play-btn', '<span>▶</span><span>調息</span>');
+    waitBtn.title = '原地調息養氣（浩然氣＋15，推進一回合）';
+    waitBtn.onclick = function () {
+      if (busy) return;
+      turns++; run.totalTurns++; qi = Math.min(100, qi + 15);
+      statusText = '原地調息養氣（浩然氣＋15）。';
+      sfx(520, 0.06);
+      advanceEnemies();
+      syncAll();
+    };
+    br.appendChild(waitBtn);
+    brw.appendChild(br);
+    vp.appendChild(brw);
+
+    app.appendChild(vp);
+
+    var skillBtns = {};
+    var skRow = document.getElementById('ui_skills');
+    SKILL_CATALOG.forEach(function (sd) {
+      var b = T.el('button', 'skill-slot', '');
+      b.onclick = function () { useBoardSkill(sd); };
+      skillBtns[sd.id] = b;
+      skRow.appendChild(b);
+    });
+
+    function isWall(x, y) {
+      if (x < 0 || y < 0 || x >= N || y >= N) return true;
+      return stg.walls.some(function (w) { return w[0] === x && w[1] === y; });
+    }
+    function allDone() { return collected.every(Boolean); }
+    function enemyAt(x, y) {
+      for (var i = 0; i < enemies.length; i++) if (enemies[i].x === x && enemies[i].y === y) return enemies[i];
+      return null;
+    }
+    function adjacentEnemy() {
+      for (var i = 0; i < enemies.length; i++) {
+        if (Math.abs(enemies[i].x - px) + Math.abs(enemies[i].y - py) === 1) return enemies[i];
+      }
+      return null;
+    }
+    function canMove(x, y) {
+      if (busy || isWall(x, y)) return false;
+      if (ally && ally.x === x && ally.y === y) return false;
+      return Math.abs(x - px) + Math.abs(y - py) === 1;
+    }
+
+    // 棋盤上施展已解鎖秘技（對戰內外皆可運用！）
+    function useBoardSkill(sd) {
+      if (busy) return;
+      if (!isSkillUnlocked(sd)) {
+        var diff = sd.unlockAt - (run.correctCount || 0);
+        sfx(220, 0.1, 'sawtooth');
+        T.toast('🔒【' + sd.name + '】尚未解鎖！再答對 ' + diff + ' 題《論語》問題即可領悟！');
+        return;
+      }
+      if (sd.id === 'strike') {
+        var en = adjacentEnemy();
+        if (!en) { T.toast('請先走近紅甲心魔相鄰 1 格，即可發動【當頭棒喝】先制奇襲開戰！'); return; }
+        openBattleScreen(en, { ambush: true });
+      } else if (sd.id === 'shield') {
+        if (qi < sd.boardCost) { T.toast('浩然氣不足 ' + sd.boardCost + ' 點！可踏詞印磚或對戰答題集氣。'); return; }
+        qi -= sd.boardCost; shield += 2; run.skillsUsed = (run.skillsUsed || 0) + 1;
+        sfx(780, 0.12); iso.addBurst(px, py, '#7ef5c8', 'ring');
+        statusText = '🛡️ 施展秘技【克己護禮】：獲得 2 層禮盾！';
+        syncAll();
+      } else if (sd.id === 'cleanse') {
+        if (qi < sd.boardCost) { T.toast('浩然氣不足 ' + sd.boardCost + ' 點！'); return; }
+        qi -= sd.boardCost; hp = Math.min(maxPlayerHp + 1, hp + 1); run.skillsUsed = (run.skillsUsed || 0) + 1;
+        sfx(880, 0.14); iso.addBurst(px, py, '#ffd863', 'ring');
+        var cnt = 0;
+        for (var i = hazards.length - 1; i >= 0; i--) {
+          if (Math.abs(hazards[i][0] - px) <= 1 && Math.abs(hazards[i][1] - py) <= 1) { hazards.splice(i, 1); cnt++; }
+        }
+        enemies.forEach(function (e) {
+          if (Math.abs(e.x - px) <= 1 && Math.abs(e.y - py) <= 1) { e.stun = 2; cnt++; }
+        });
+        statusText = '✨ 施展【微婉化境】：回復 1 生命，並淨化／震暈周圍 ' + cnt + ' 處目標！';
+        syncAll();
+      } else if (sd.id === 'ultimate') {
+        if (qi < sd.boardCost) { T.toast('浩然氣不足 ' + sd.boardCost + ' 點！'); return; }
+        var adjEn = adjacentEnemy();
+        qi -= sd.boardCost; run.skillsUsed = (run.skillsUsed || 0) + 1;
+        sfxFanfare();
+        if (adjEn) {
+          var eIdx = enemies.indexOf(adjEn);
+          if (eIdx >= 0) enemies.splice(eIdx, 1);
+          run.score += 80;
+          iso.addBurst(adjEn.x, adjEn.y, '#ffe57f', 'beam');
+          iso.addBurst(adjEn.x, adjEn.y, '#7ef5c8', 'ring');
+          statusText = '💥 終極秘技【一擊破執】！聖道天光直接秒殺心魔「' + adjEn.label + '」（＋80分）！';
+        } else {
+          enemies.forEach(function (e) { e.stun = 3; iso.addBurst(e.x, e.y, '#ffe57f', 'beam'); });
+          statusText = '💥 施展【一擊破執】：全場紅甲心魔受聖道威懾震暈 3 回合！';
+        }
+        syncAll();
+      }
+    }
+
+    iso = new window.IsoBoard(cv);
+
+    function syncAll() {
+      var hpEl = document.getElementById('ui_hp');
+      if (!hpEl) return;
+      hpEl.textContent = hp;
+      document.getElementById('ui_sh').textContent = shield;
+      document.getElementById('ui_qif').style.width = qi + '%';
+      document.getElementById('ui_qit').textContent = '浩然氣 ' + qi + ' / 100';
+      document.getElementById('ui_turn').textContent = turns;
+      document.getElementById('ui_tip').textContent = statusText;
+
+      var nxt = nextUnlockTarget();
+      var uCnt = countUnlockedSkills();
+      document.getElementById('ui_unlock_pill').textContent = nxt
+        ? ('💡 答對 ' + (run.correctCount || 0) + ' 題｜秘技 ' + uCnt + '/4（' + nxt.unlockAt + '題解鎖' + nxt.name + '）')
+        : ('✨ 答對 ' + (run.correctCount || 0) + ' 題｜四大秘技全數解鎖！');
+
+      var pipsHtml = stg.targets.map(function (tg, i) {
+        return '<span class="pip-pill' + (collected[i] ? ' done' : '') + '">' + (collected[i] ? '✔ ' : '📜 ') + T.esc(tg.label) + '</span>';
+      }).join('') + '<span class="pip-pill' + (allDone() ? ' done' : '') + '">' + (allDone() ? '✨ 踏入' : '🔒 ') + T.esc(stg.exitName) + '</span>';
+      document.getElementById('ui_pips').innerHTML = pipsHtml;
+
+      // 更新左下角 4 枚漸進解鎖戰技卡
+      SKILL_CATALOG.forEach(function (sd) {
+        var b = skillBtns[sd.id];
+        var unlocked = isSkillUnlocked(sd);
+        b.className = 'skill-slot' + (unlocked ? '' : ' locked');
+        if (!unlocked) {
+          b.disabled = false;
+          b.innerHTML =
+            '<img class="sk-main-ic" src="' + sd.icon + '" alt="">' +
+            '<img class="sk-lock-badge" src="' + SP.icons.lock + '" alt="">' +
+            '<span class="sk-name">' + sd.name + '</span>' +
+            '<span class="sk-cost">答對' + sd.unlockAt + '題</span>';
+          b.title = '尚未解鎖：累計答對 ' + sd.unlockAt + ' 題即可解鎖（' + sd.battleDesc + '）';
+        } else {
+          var canCast = sd.id === 'strike' ? !!adjacentEnemy() : (qi >= sd.boardCost);
+          b.disabled = busy || !canCast;
+          b.classList.toggle('active', sd.id === 'strike' && !!adjacentEnemy() && !busy);
+          b.innerHTML =
+            '<img class="sk-main-ic" src="' + sd.icon + '" alt="">' +
+            '<span class="sk-name">' + sd.name + '</span>' +
+            '<span class="sk-cost">' + (sd.boardCost ? ('耗氣 ' + sd.boardCost) : '奇襲開戰') + '</span>';
+          b.title = '【已解鎖】棋盤效果：' + sd.boardDesc + '｜對戰作弊效果：' + sd.battleDesc;
+        }
+      });
+
+      iso.state = {
+        size: N, px: px, py: py, playerName: run.studentName.slice(0, 4), shield: shield,
+        turns: turns, previewOnly: previewOnly,
+        exit: stg.exit, exitName: stg.exitName, allDone: allDone(), ally: ally,
+        isWall: isWall,
+        hasHazard: function (x, y) { return hazards.some(function (h) { return h[0] === x && h[1] === y; }); },
+        canMove: canMove,
+        targetAt: function (x, y) {
+          for (var i = 0; i < stg.targets.length; i++) {
+            if (stg.targets[i].x === x && stg.targets[i].y === y) {
+              return { label: stg.targets[i].label, done: collected[i] };
+            }
+          }
+          return null;
+        },
+        sealAt: function (x, y) {
+          for (var i = 0; i < seals.length; i++) if (seals[i].x === x && seals[i].y === y) return seals[i];
+          return null;
+        },
+        enemyAt: enemyAt
+      };
+    }
+
+    function applyDamage(reason) {
+      if (shield > 0) {
+        shield--; sfx(520, 0.1);
+        statusText = '🛡️ 禮盾抵擋了「' + reason + '」！';
+        return 'shielded';
+      } else {
+        hp = Math.max(0, hp - 1); sfx(180, 0.16, 'sawtooth');
+        statusText = '⚠ ' + reason + '（生命 -1）！';
+        if (hp <= 0) {
+          cleanupBoard();
+          T.toast('生命耗盡！重整旗鼓再戰本局。');
+          setTimeout(function () { startBoardWithMod(idx, mod, false); }, 700);
+          return 'dead';
+        }
+        return 'hurt';
+      }
+    }
+
+    /* ==================== 【核心升級】方案 C 獨立對戰畫面（Battle Screen） ==================== */
+    function openBattleScreen(en, battleOpts, onAfter) {
+      battleOpts = battleOpts || {};
+      busy = true; syncAll();
+
+      var battleRound = 1;
+      var critBuff = false;       // 【克己護禮】啟動時：刪2錯項＋本擊雙倍 200 HP！
+      var usedMainQ = !!en._usedMainQ;
+      var roundLocked = false;
+
+      var ov = T.el('div', 'battle-overlay');
+      var shell = T.el('div', 'battle-shell c-frame');
+      ov.appendChild(shell);
+
+      // 1. 頂部雙方狀態與血量橫幅
+      var topBar = T.el('div', 'battle-topbar');
+      topBar.innerHTML =
+        '<div class="bt-side-info">' +
+          '<img class="bt-mini-av" src="' + SP.portraitScholarUrl + '" alt="">' +
+          '<div style="flex:1">' +
+            '<div style="font-weight:bold;color:#fff5df">' + T.esc(run.studentName) + (ally ? (' ＋ 友軍【' + T.esc(ally.label) + '】') : '') + '</div>' +
+            '<div class="row" style="gap:12px;font-size:14px;margin-top:3px">' +
+              '<span id="bt_php"></span><span id="bt_psh"></span><span id="bt_pqi" style="color:#a7f299"></span><span id="bt_pcnt" style="color:#ffe285"></span>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="bt-vs-pill" id="bt_round_pill">⚔ 問道交鋒・第 1 回合</div>' +
+        '<div class="bt-side-info right">' +
+          '<img class="bt-mini-av" src="' + SP.portraitEnemyUrl + '" alt="">' +
+          '<div style="flex:1;min-width:190px">' +
+            '<div style="font-weight:bold;color:#ffd2cc">' + (en.elite ? '🔥 精英心魔・' : '紅甲心魔・') + T.esc(en.label) + '</div>' +
+            '<div class="enemy-hp-wrap"><div class="enemy-hp-fill" id="bt_ehp_fill"></div><div class="enemy-hp-txt" id="bt_ehp_txt"></div></div>' +
+          '</div>' +
+        '</div>';
+      shell.appendChild(topBar);
+
+      // 2. 中央 2.5D 石殿對戰舞台（含立體戰台、雙方動態棋子、挑釁氣泡與刀光天雷特效層）
+      var stage = T.el('div', 'battle-stage');
+      stage.innerHTML =
+        '<div class="bt-taunt-bubble" id="bt_bubble"><b>【' + T.esc(en.label) + '】：</b>' + T.esc(en.taunt) + '</div>' +
+        '<div class="bt-fighter player">' +
+          '<div class="bt-sprite-wrap" id="bt_pwrap">' +
+            '<img class="bt-sprite" src="' + SP.playerPawnUrl + '" alt="">' +
+            (ally ? ('<img class="bt-ally-sprite" src="' + SP.allyPawnUrl + '" alt="" title="友軍助陣：每次普通攻擊額外＋25 HP 傷害！">') : '') +
+          '</div>' +
+          '<img class="bt-pedestal" src="' + SP.icons.pedestalStone + '" alt="">' +
+        '</div>' +
+        '<div class="bt-fighter enemy">' +
+          '<div class="bt-sprite-wrap" id="bt_ewrap">' +
+            '<img class="bt-sprite" src="' + SP.enemyPawnUrl + '" alt="">' +
+          '</div>' +
+          '<img class="bt-pedestal" src="' + SP.icons.pedestalCrimson + '" alt="">' +
+        '</div>';
+      shell.appendChild(stage);
+
+      // 3. 下半部：左「普通學科攻擊」＋右「對戰作弊秘技」雙欄操作台
+      var deck = T.el('div', 'battle-deck');
+      var qPanel = T.el('div', 'bt-q-panel scroll-card');
+      var skPanel = T.el('div', 'bt-skill-panel');
+      deck.appendChild(qPanel);
+      deck.appendChild(skPanel);
+      shell.appendChild(deck);
+
+      document.body.appendChild(ov);
+
+      function spawnPopup(targetSide, text, extraCls) {
+        var pop = T.el('div', 'dmg-pop ' + (extraCls || ''), text);
+        if (targetSide === 'enemy') { pop.style.right = '14%'; pop.style.top = '28%'; }
+        else { pop.style.left = '14%'; pop.style.top = '28%'; }
+        stage.appendChild(pop);
+        setTimeout(function () { if (pop.parentNode) pop.remove(); }, 920);
+      }
+
+      function playSlashAnim(isHeaven) {
+        var pWrap = document.getElementById('bt_pwrap');
+        var eWrap = document.getElementById('bt_ewrap');
+        if (pWrap) { pWrap.classList.remove('lunge-right'); void pWrap.offsetWidth; pWrap.classList.add('lunge-right'); }
+        var fx = T.el('div', isHeaven ? 'fx-heaven' : 'fx-slash');
+        stage.appendChild(fx);
+        setTimeout(function () {
+          if (eWrap) { eWrap.classList.remove('hit-shake'); void eWrap.offsetWidth; eWrap.classList.add('hit-shake'); }
+        }, 120);
+        setTimeout(function () { if (fx.parentNode) fx.remove(); }, 650);
+      }
+
+      function playEnemyCounterAnim() {
+        var pWrap = document.getElementById('bt_pwrap');
+        var eWrap = document.getElementById('bt_ewrap');
+        if (eWrap) { eWrap.classList.remove('lunge-left'); void eWrap.offsetWidth; eWrap.classList.add('lunge-left'); }
+        setTimeout(function () {
+          if (pWrap) { pWrap.classList.remove('hit-shake'); void pWrap.offsetWidth; pWrap.classList.add('hit-shake'); }
+        }, 120);
+      }
+
+      function syncBattleTop() {
+        var php = document.getElementById('bt_php');
+        if (!php) return;
+        php.textContent = '❤️ ' + hp;
+        document.getElementById('bt_psh').textContent = '🛡️ ' + shield;
+        document.getElementById('bt_pqi').textContent = '⚡ 浩然氣 ' + qi + '/100';
+        document.getElementById('bt_pcnt').textContent = '💡 答對 ' + (run.correctCount || 0) + ' 題';
+        document.getElementById('bt_round_pill').textContent = '⚔ 問道交鋒・第 ' + battleRound + ' 回合';
+
+        var pct = Math.max(0, Math.min(100, Math.round(en.hp / en.maxHp * 100)));
+        document.getElementById('bt_ehp_fill').style.width = pct + '%';
+        document.getElementById('bt_ehp_txt').textContent = 'HP ' + Math.max(0, en.hp) + ' / ' + en.maxHp;
+
+        renderBattleSkills();
+      }
+
+      function closeBattle(victory) {
+        if (ov.parentNode) ov.remove();
+        busy = false;
+        syncAll();
+        if (hp > 0 && onAfter) onAfter(victory);
+      }
+
+      function handleVictory(bySkillName) {
+        roundLocked = true;
+        en.hp = 0;
+        syncBattleTop();
+        sfxFanfare();
+        var eIdx = enemies.indexOf(en);
+        if (eIdx >= 0) enemies.splice(eIdx, 1);
+        qi = Math.min(100, qi + 25);
+        run.score += en.elite ? 90 : 65;
+        if (iso) {
+          iso.addBurst(en.x, en.y, '#ffd863', 'beam');
+          iso.addBurst(en.x, en.y, '#7ef5c8', 'ring');
+        }
+        statusText = '⚡ 擊破心魔【' + en.label + '】！（浩然氣＋25，＋' + (en.elite ? 90 : 65) + '分）';
+        document.getElementById('bt_bubble').innerHTML = '<b>【' + T.esc(en.label) + '】潰散：</b>「浩然正道當前……吾執念已破！」';
+
+        qPanel.innerHTML =
+          '<div><div class="title-badge">🎉 問道大捷・成功擊破心魔！</div>' +
+          '<p><b>你' + (bySkillName ? ('施展作弊秘技【' + T.esc(bySkillName) + '】') : '憑《論語》真知灼見') + '徹底擊潰了「' + T.esc(en.label) + '」！</b></p>' +
+          '<p class="small muted">戰利品：浩然氣 ＋25　｜　戰棋得分 ＋' + (en.elite ? 90 : 65) + '　｜　累計答對：' + (run.correctCount || 0) + ' 題</p></div>';
+        var r = T.el('div', 'row center');
+        r.appendChild(T.btn('凱旋返回戰棋棋盤 →', 'jade', function () { closeBattle(true); }));
+        qPanel.appendChild(r);
+      }
+
+      // 渲染右側 4 枚「快速破敵作弊秘技」按鈕（隨答對題數即時解鎖！）
+      function renderBattleSkills() {
+        var nxt = nextUnlockTarget();
+        skPanel.innerHTML =
+          '<div>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center">' +
+              '<b style="color:#ffe285;font-size:15px">⚡ 對戰秘技（作弊快斬）</b>' +
+              '<span class="small" style="color:#d9c3a3;font-size:12px">已解鎖 ' + countUnlockedSkills() + '/4</span>' +
+            '</div>' +
+            '<div style="font-size:12px;color:#d9c2a3;margin-top:2px">' +
+              (nxt ? ('再答對 <b>' + (nxt.unlockAt - (run.correctCount || 0)) + '</b> 題即解鎖【' + nxt.name + '】！') : '四大作弊秘技已全數解鎖，可隨時施展！') +
+            '</div>' +
+            '<div class="bt-skill-grid" id="bt_sk_grid"></div>' +
+          '</div>';
+
+        var grid = skPanel.querySelector('#bt_sk_grid');
+        SKILL_CATALOG.forEach(function (sd) {
+          var unlocked = isSkillUnlocked(sd);
+          var btnEl = T.el('button', 'bt-sk-btn' + (unlocked ? '' : ' locked'));
+          if (!unlocked) {
+            btnEl.innerHTML =
+              '<img class="sk-ic" src="' + sd.icon + '" alt="">' +
+              '<img class="lk-ov" src="' + SP.icons.lock + '" alt="">' +
+              '<div class="bt-sk-meta">' +
+                '<div class="bt-sk-title">' + sd.name + '</div>' +
+                '<div class="bt-sk-desc">' + sd.battleDesc + '</div>' +
+                '<div class="bt-sk-cost">🔒 答對 ' + sd.unlockAt + ' 題解鎖</div>' +
+              '</div>';
+            btnEl.onclick = function () {
+              sfx(220, 0.09, 'sawtooth');
+              T.toast('🔒 累計答對 ' + sd.unlockAt + ' 題即可解鎖【' + sd.name + '】（目前 ' + (run.correctCount || 0) + ' 題）！');
+            };
+          } else {
+            var disabled = roundLocked || qi < sd.cost || (sd.id === 'shield' && critBuff);
+            btnEl.disabled = disabled;
+            btnEl.innerHTML =
+              '<img class="sk-ic" src="' + sd.icon + '" alt="">' +
+              '<div class="bt-sk-meta">' +
+                '<div class="bt-sk-title">' + sd.name + '</div>' +
+                '<div class="bt-sk-desc">' + sd.battleDesc + '</div>' +
+                '<div class="bt-sk-cost">⚡ 耗氣 ' + sd.cost + '</div>' +
+              '</div>';
+            btnEl.onclick = function () { castBattleCheatSkill(sd); };
+          }
+          grid.appendChild(btnEl);
+        });
+
+        // 底部提供戰術撤退按鈕（保留敵方已扣血量，絕不卡關）
+        var foot = T.el('div', 'row', '<span style="font-size:11.5px;color:#cbb393">提示：普通答題可集氣並解鎖秘技；秘技可免答快速破敵！</span>');
+        foot.style.justifyContent = 'space-between'; foot.style.marginTop = '8px';
+        var retBtn = T.btn('暫退調息', 'secondary small', function () {
+          if (roundLocked) return;
+          en.stun = 1;
+          statusText = '暫退重整旗鼓（心魔「' + en.label + '」剩餘 ' + en.hp + ' HP）。';
+          closeBattle(false);
+        });
+        retBtn.style.minHeight = '30px'; retBtn.style.padding = '3px 10px'; retBtn.style.fontSize = '12px';
+        foot.appendChild(retBtn);
+        skPanel.appendChild(foot);
+      }
+
+      // 施展對戰作弊秘技！
+      function castBattleCheatSkill(sd) {
+        if (roundLocked || qi < sd.cost) return;
+        qi -= sd.cost;
+        run.skillsUsed = (run.skillsUsed || 0) + 1;
+
+        if (sd.id === 'strike') {
+          // 免答直斬 100 HP！
+          roundLocked = true;
+          sfx(960, 0.16);
+          playSlashAnim(true);
+          en.hp = Math.max(0, en.hp - 100);
+          spawnPopup('enemy', '⚡當頭棒喝 -100!', '');
+          syncBattleTop();
+          setTimeout(function () {
+            if (en.hp <= 0) handleVictory(sd.name);
+            else {
+              battleRound++; roundLocked = false;
+              document.getElementById('bt_bubble').innerHTML = '<b>【' + T.esc(en.label) + '】受創：</b>「好凌厲的當頭棒喝！看你能撐幾招！」';
+              renderQuestionRound();
+            }
+          }, 520);
+        } else if (sd.id === 'shield') {
+          // 刪去 2 個錯誤選項 ＋ 本擊雙倍暴擊 200 HP ＋ 2 層禮盾！
+          shield += 2;
+          critBuff = true;
+          sfx(880, 0.14);
+          spawnPopup('player', '🛡️+2 雙倍破綻!', 'heal');
+          var wrongBtns = qPanel.querySelectorAll('button[data-wrong="1"]:not(:disabled)');
+          for (var i = 0; i < Math.min(2, wrongBtns.length); i++) {
+            wrongBtns[i].disabled = true;
+            wrongBtns[i].style.opacity = '0.28';
+            wrongBtns[i].style.textDecoration = 'line-through';
+          }
+          var dmgTag = document.getElementById('bt_dmg_tag');
+          if (dmgTag) dmgTag.innerHTML = '⚡ <b>克己破綻已啟動：本題二選一，答對暴擊扣減 ' + (200 + (ally ? 25 : 0)) + ' HP！</b>';
+          syncBattleTop();
+        } else if (sd.id === 'cleanse') {
+          // 免答重創 150 HP ＋ 回復 1 點生命！
+          roundLocked = true;
+          hp = Math.min(maxPlayerHp + 1, hp + 1);
+          sfx(980, 0.18);
+          playSlashAnim(true);
+          en.hp = Math.max(0, en.hp - 150);
+          spawnPopup('enemy', '✨微婉化境 -150!', '');
+          spawnPopup('player', '❤️ +1', 'heal');
+          syncBattleTop();
+          setTimeout(function () {
+            if (en.hp <= 0) handleVictory(sd.name);
+            else {
+              battleRound++; roundLocked = false;
+              document.getElementById('bt_bubble').innerHTML = '<b>【' + T.esc(en.label) + '】氣餒：</b>「以柔克剛……我的護甲快撐不住了！」';
+              renderQuestionRound();
+            }
+          }, 540);
+        } else if (sd.id === 'ultimate') {
+          // 終極作弊技：一擊破執（直接清空全部血量秒殺！）
+          roundLocked = true;
+          sfxFanfare();
+          playSlashAnim(true);
+          en.hp = 0;
+          spawnPopup('enemy', '💥一擊破執 -999!', '');
+          syncBattleTop();
+          setTimeout(function () { handleVictory(sd.name); }, 560);
+        }
+      }
+
+      function pickNextCombatQuestion() {
+        if (!usedMainQ) {
+          usedMainQ = true;
+          en._usedMainQ = true;
+          return { q: en.q, opts: en.opts, ans: en.ans, exp: en.exp };
+        }
+        if (!deckPool.length) return { q: en.q, opts: en.opts, ans: en.ans, exp: en.exp };
+        var item = deckPool[deckCursor % deckPool.length];
+        deckCursor++;
+        return item;
+      }
+
+      // 渲染左側「普通戰鬥：學科知識扣血」回合
+      function renderQuestionRound() {
+        critBuff = false;
+        syncBattleTop();
+        var qObj = pickNextCombatQuestion();
+        var baseHit = 100 + (ally ? 25 : 0);
+
+        qPanel.innerHTML = '';
+        var head = T.el('div', '');
+        head.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">' +
+            '<span class="title-badge" style="margin:0">📖 普通戰鬥：學科論辯攻擊</span>' +
+            '<span class="tag jade" id="bt_dmg_tag">答對扣敵 ' + baseHit + ' HP' + (ally ? '（含顏淵助陣）' : '') + ' ＋20氣</span>' +
+          '</div>' +
+          '<p style="margin:6px 0 10px;font-weight:bold;white-space:pre-line">' + T.esc(qObj.q) + '</p>';
+        qPanel.appendChild(head);
+
+        var optsWrap = T.el('div', '');
+        var shufOpts = shuffle(qObj.opts.map(function (t, i) { return { t: t, ok: i === qObj.ans }; }));
+        var fb = T.el('div', 'q-card'); fb.style.display = 'none';
+
+        shufOpts.forEach(function (o) {
+          var b = T.btn(o.t, 'light block small', function () {
+            if (roundLocked) return;
+            roundLocked = true;
+            run.scrollLog.push({ stage: stg.name + '-戰[' + en.label + ']R' + battleRound, ok: o.ok });
+
+            if (o.ok) {
+              b.classList.add('correct');
+              var hitDmg = (critBuff ? 200 : 100) + (ally ? 25 : 0);
+              sfx(940, 0.15);
+              playSlashAnim(critBuff);
+              en.hp = Math.max(0, en.hp - hitDmg);
+              qi = Math.min(100, qi + 20);
+              run.score += 35;
+              spawnPopup('enemy', (critBuff ? '⚡暴擊 -' : '⚔ -') + hitDmg + '!', '');
+              var newly = registerCorrectAnswer();
+              syncBattleTop();
+
+              if (en.hp <= 0) {
+                setTimeout(function () { handleVictory(null); }, 480);
+                return;
+              }
+              document.getElementById('bt_bubble').innerHTML = '<b>【' + T.esc(en.label) + '】受創（剩餘 ' + en.hp + ' HP）：</b>「唔……竟能答出孔門精義，再接我一招！」';
+              fb.classList.add('ok');
+              fb.innerHTML = '<b>✔ 浩然劍氣命中（敵方 -' + hitDmg + ' HP，浩然氣＋20）！</b>' +
+                (newly ? ('<br><span style="color:#1b6e46">🎉 剛解鎖新秘技【' + newly.name + '】，可於右側立即施展！</span>') : '') +
+                '<br><span class="small">' + T.esc(qObj.exp) + '</span>';
+              fb.style.display = '';
+              fb.appendChild(T.btn('乘勝追擊（下一回合）→', 'jade small', function () {
+                battleRound++; roundLocked = false; renderQuestionRound();
+              }));
+            } else {
+              b.classList.add('wrong');
+              playEnemyCounterAnim();
+              var res = applyDamage('論辯失誤遭「' + en.label + '」反擊');
+              if (res === 'dead') { ov.remove(); return; }
+              spawnPopup('player', res === 'shielded' ? '🛡️ 禮盾抵擋!' : '-1 ❤️', 'player-hit');
+              syncBattleTop();
+              fb.classList.add('err');
+              fb.innerHTML = '<b>✘ 論辯失誤遭心魔反震：</b><span class="small">' + T.esc(qObj.exp) + '</span>';
+              fb.style.display = '';
+              fb.appendChild(T.btn('重整架勢（下一回合）→', 'small', function () {
+                battleRound++; roundLocked = false; renderQuestionRound();
+              }));
+            }
+          });
+          if (!o.ok) b.setAttribute('data-wrong', '1');
+          optsWrap.appendChild(b);
+        });
+
+        qPanel.appendChild(optsWrap);
+        qPanel.appendChild(fb);
+      }
+
+      renderQuestionRound();
+
+      // 若由棋盤【當頭棒喝】奇襲進場，開戰即免費先砍 50 HP！
+      if (battleOpts.ambush) {
+        setTimeout(function () {
+          sfx(920, 0.12);
+          playSlashAnim(false);
+          en.hp = Math.max(50, en.hp - 50);
+          spawnPopup('enemy', '⚡先制奇襲 -50!', '');
+          syncBattleTop();
+        }, 180);
+      }
+    }
+
+    /* ---------- 棋盤其他三大《論語》學科互動 ---------- */
+    // 【互動 1】踏上「篆印符磚」：考核重點文言字詞（答對同樣增加累計答題數以解鎖秘技！）
+    function openSealQuiz(sl, onAfter) {
+      busy = true; syncAll();
+      var wrap = T.el('div');
+      wrap.appendChild(T.el('div', 'title-badge', '✨ 腳踏詞印・重點文言字詞集氣'));
+      wrap.appendChild(T.el('div', 'q-card', '<div class="classical">「' + T.esc(sl.s) + '」</div>'));
+      wrap.appendChild(T.el('p', '', '句中【<b>' + T.esc(sl.w) + '</b>】最準確的解釋是哪一項？'));
+      var opts = shuffle(sl.opts.map(function (t, i) { return { t: t, ok: i === sl.ans }; }));
+      var fb = T.el('div', 'q-card'); fb.style.display = 'none';
+      var answered = false;
+      opts.forEach(function (o) {
+        var b = T.btn(o.t, 'light block small', function () {
+          if (answered) return; answered = true;
+          sl.done = true;
+          run.scrollLog.push({ stage: stg.name + '-詞印[' + sl.w + ']', ok: o.ok });
+          if (o.ok) {
+            sfx(920, 0.12); b.classList.add('correct');
+            qi = Math.min(100, qi + 25); run.score += 30;
+            registerCorrectAnswer();
+            iso.addBurst(sl.x, sl.y, '#7ef5c8', 'ring');
+            statusText = '✔ 解開詞印【' + sl.w + '】！浩然氣＋25，答對題數＋1！';
+            fb.innerHTML = '<b>✔ 字義精確！（浩然氣＋25，＋30分，秘技解鎖進度＋1）</b>';
+          } else {
+            sfx(200, 0.12, 'sawtooth'); b.classList.add('wrong');
+            statusText = '詞印【' + sl.w + '】正解為「' + sl.opts[sl.ans] + '」。';
+            fb.innerHTML = '<b>✘ 正確解釋：' + T.esc(sl.opts[sl.ans]) + '</b>';
+          }
+          fb.style.display = '';
+          fb.appendChild(T.btn('繼續前行', 'small', function () {
+            m.close(); busy = false; syncAll(); if (onAfter) onAfter();
+          }));
+        });
+        wrap.appendChild(b);
+      });
+      wrap.appendChild(fb);
+      var m = T.modal(wrap, { noClose: true, sticky: true });
+    }
+
+    // 【互動 2】踏入「暗紅迷霧」：觸發處境慎思題，答對當場淨化紅霧並推進秘技解鎖！
+    function openMistQuiz(hx, hy, onAfter) {
+      var pool = stg.mistQuiz || [];
+      var mq = pool[mistCursor % pool.length];
+      mistCursor++;
+      if (!mq) { if (applyDamage('踏入暗紅迷霧') !== 'dead' && onAfter) onAfter(); return; }
+
+      busy = true; syncAll();
+      var wrap = T.el('div');
+      wrap.appendChild(T.el('div', 'title-badge', '🌫️ 暗紅迷霧・《論語》處境慎思破霧'));
+      wrap.appendChild(T.el('p', 'small muted', '答對以下《論語》處境辨析，即可當場淨化紅霧免傷並累積秘技解鎖題數：'));
+      wrap.appendChild(T.el('p', '', '<b>' + T.esc(mq.q) + '</b>'));
+
+      var opts = shuffle(mq.opts.map(function (t, i) { return { t: t, ok: i === mq.ans }; }));
+      var fb = T.el('div', 'q-card'); fb.style.display = 'none';
+      var answered = false;
+      opts.forEach(function (o) {
+        var b = T.btn(o.t, 'light block small', function () {
+          if (answered) return; answered = true;
+          run.scrollLog.push({ stage: stg.name + '-破紅霧', ok: o.ok });
+          if (o.ok) {
+            sfx(950, 0.14); b.classList.add('correct');
+            for (var hi = hazards.length - 1; hi >= 0; hi--) {
+              if (hazards[hi][0] === hx && hazards[hi][1] === hy) hazards.splice(hi, 1);
+            }
+            qi = Math.min(100, qi + 20); run.score += 40;
+            registerCorrectAnswer();
+            iso.addBurst(hx, hy, '#82f7cc', 'ring');
+            statusText = '✨ 以道破霧！當場淨化暗紅迷霧（浩然氣＋20，答對題數＋1）！';
+            fb.innerHTML = '<b>✔ 慎思明辨，當場淨化暗紅迷霧！（浩然氣＋20，＋40分）</b><br>' + T.esc(mq.exp);
+          } else {
+            b.classList.add('wrong');
+            if (applyDamage('迷霧處境辨析失誤') === 'dead') { m.close(); return; }
+            fb.innerHTML = '<b>✘ 受紅霧所惑：</b>' + T.esc(mq.exp);
+          }
+          fb.style.display = '';
+          fb.appendChild(T.btn('繼續行動', 'small', function () {
+            m.close(); busy = false; if (hp > 0) { syncAll(); if (onAfter) onAfter(); }
+          }));
+        });
+        wrap.appendChild(b);
+      });
+      wrap.appendChild(fb);
+      var m = T.modal(wrap, { noClose: true, sticky: true });
+    }
+
+    // 【互動 3】點亮金色石碑：解鎖《論語》核心章旨與結構！
+    function openSteleModal(ti, onAfter) {
+      var tg = stg.targets[ti];
+      if (stg.ordered && ti !== nextOrder) {
+        sfx(200, 0.12, 'sawtooth');
+        statusText = '✘ 次序不符！須依 ①義 → ②禮 → ③孫 → ④信 順序點亮（下一座：' + stg.targets[nextOrder].label + '）。';
+        T.toast(statusText);
+        syncAll(); if (onAfter) onAfter(); return;
+      }
+      busy = true; syncAll();
+      var wrap = T.el('div');
+      wrap.appendChild(T.el('div', 'title-badge', '📜 點亮金色石碑・' + tg.label));
+      wrap.appendChild(T.el('div', 'q-card', '<div class="classical">' + T.esc(tg.quote) + '</div>'));
+      wrap.appendChild(T.el('p', '', '<b>' + T.esc(tg.q) + '</b>'));
+
+      var opts = shuffle(tg.opts.map(function (t, i) { return { t: t, ok: i === tg.ans }; }));
+      var fb = T.el('div', 'q-card'); fb.style.display = 'none';
+      var answered = false;
+      opts.forEach(function (o) {
+        var b = T.btn(o.t, 'light block small', function () {
+          if (answered) return; answered = true;
+          run.scrollLog.push({ stage: stg.name + '-' + tg.label, ok: o.ok });
+          if (o.ok) {
+            sfx(1040, 0.18); b.classList.add('correct');
+            collected[ti] = true; if (stg.ordered) nextOrder++;
+            qi = Math.min(100, qi + 30); run.score += 50;
+            registerCorrectAnswer();
+            iso.addBurst(tg.x, tg.y, '#ffe57f', 'beam');
+            statusText = allDone()
+              ? ('✨ 金碑全數點亮！【' + stg.exitName + '】已化為綠光，請踏入過關！')
+              : ('✔ 成功點亮【' + tg.label + '】！（浩然氣＋30，答對題數＋1）');
+            fb.innerHTML = '<b>✔ 金碑大放光明！</b><br>' + T.esc(tg.exp);
+          } else {
+            b.classList.add('wrong');
+            if (applyDamage('石碑銘文理解有誤') === 'dead') { m.close(); return; }
+            fb.innerHTML = '<b>✘ 銘文解析（研讀後可再次踏上金碑重試）：</b><br>' + T.esc(tg.exp);
+          }
+          fb.style.display = '';
+          fb.appendChild(T.btn('繼續行動', 'small', function () {
+            m.close(); busy = false; if (hp > 0) { syncAll(); if (onAfter) onAfter(); }
+          }));
+        });
+        wrap.appendChild(b);
+      });
+      wrap.appendChild(fb);
+      var m = T.modal(wrap, { noClose: true, sticky: true });
+    }
+
+    function advanceEnemies() {
+      for (var i = 0; i < enemies.length; i++) {
+        var en = enemies[i];
+        if (en.stun > 0) { en.stun--; continue; }
+        var nx = en.x + en.dx, ny = en.y + en.dy;
+        var hitsTargetOrExit = (nx === stg.exit[0] && ny === stg.exit[1]) ||
+          stg.targets.some(function (t) { return t.x === nx && t.y === ny; });
+        if (isWall(nx, ny) || enemyAt(nx, ny) || hitsTargetOrExit) {
+          en.dx = -en.dx; en.dy = -en.dy;
+          nx = en.x + en.dx; ny = en.y + en.dy;
+        }
+        if (ally && nx === ally.x && ny === ally.y) {
+          en.stun = 2;
+          statusText = '友軍【' + ally.label + '】攔截並震暈了心魔「' + en.label + '」！';
+          continue;
+        }
+        if (nx === px && ny === py) {
+          openBattleScreen(en, {});
+          return;
+        }
+        if (!isWall(nx, ny) && !enemyAt(nx, ny)) { en.x = nx; en.y = ny; }
+      }
+    }
+
+    function stepTo(tx, ty) {
+      if (!canMove(tx, ty)) return;
+
+      // 1. 點擊相鄰紅甲心魔 → 切入獨立【對戰畫面】！
+      var targetEnemy = enemyAt(tx, ty);
+      if (targetEnemy) {
+        turns++; run.totalTurns++;
+        openBattleScreen(targetEnemy, {}, function () { advanceEnemies(); syncAll(); });
+        return;
+      }
+
+      px = tx; py = ty; turns++; run.totalTurns++;
+      qi = Math.min(100, qi + 8);
+      sfx(520, 0.05);
+
+      // 2. 踏上終點大門
+      if (px === stg.exit[0] && py === stg.exit[1]) {
+        if (allDone()) {
+          cleanupBoard(); sfx(1120, 0.2);
+          run.score += Math.max(20, 60 - turns);
+          T.toast('破陣成功！');
+          launchStage(idx + 1);
+          return;
+        } else {
+          statusText = '🔒 尚有金色石碑未點亮，請先點亮全部金碑再踏入【' + stg.exitName + '】！';
+        }
+      }
+
+      // 3. 踏上未點亮金色石碑
+      for (var ti = 0; ti < stg.targets.length; ti++) {
+        if (!collected[ti] && stg.targets[ti].x === px && stg.targets[ti].y === py) {
+          openSteleModal(ti, function () { advanceEnemies(); syncAll(); });
+          return;
+        }
+      }
+
+      // 4. 踏上未解開「詞印」符磚
+      for (var si = 0; si < seals.length; si++) {
+        if (!seals[si].done && seals[si].x === px && seals[si].y === py) {
+          openSealQuiz(seals[si], function () { advanceEnemies(); syncAll(); });
+          return;
+        }
+      }
+
+      // 5. 踏入暗紅迷霧
+      if (hazards.some(function (h) { return h[0] === px && h[1] === py; })) {
+        openMistQuiz(px, hyVal(py), function () { advanceEnemies(); syncAll(); });
+        return;
+      }
+
+      advanceEnemies();
+      syncAll();
+    }
+    function hyVal(v) { return v; }
+
+    cv.addEventListener('pointermove', function (e) {
+      var g = iso.screenToGrid(e.clientX, e.clientY, N);
+      iso.hover = (g.x >= 0 && g.y >= 0 && g.x < N && g.y < N) ? g : null;
+      if (!busy && iso.hover) {
+        var tg = stg.targets.filter(function (t) { return t.x === g.x && t.y === g.y; })[0];
+        var sl = seals.filter(function (s) { return !s.done && s.x === g.x && s.y === g.y; })[0];
+        var en = enemyAt(g.x, g.y);
+        var hz = hazards.some(function (h) { return h[0] === g.x && h[1] === g.y; });
+        var tipEl = document.getElementById('ui_tip');
+        if (!tipEl) return;
+        if (en) tipEl.textContent = '⚔ 心魔【' + en.label + '】（HP ' + en.hp + '/' + en.maxHp + '）：走近點擊進入對戰畫面，用學科攻擊或作弊秘技破敵！';
+        else if (tg) tipEl.textContent = '📜 金色石碑【' + tg.label + '】：踏上點亮章旨（答對＋1解鎖進度）！';
+        else if (sl) tipEl.textContent = '✨ 文言詞印【' + sl.w + '】：踏上答對＋25浩然氣，並推進秘技解鎖！';
+        else if (hz) tipEl.textContent = '🌫️ 暗紅迷霧：踏入觸發處境慎思題（答對當場淨化紅霧並＋1解鎖進度）！';
+      }
+    });
+    cv.addEventListener('pointerdown', function (e) {
+      if (busy) return;
+      var g = iso.screenToGrid(e.clientX, e.clientY, N);
+      stepTo(g.x, g.y);
+    });
+
+    activeKeyHandler = function (e) {
+      if (busy) return;
+      if (e.key === 'ArrowUp' || e.key === 'w') { e.preventDefault(); stepTo(px, py - 1); }
+      else if (e.key === 'ArrowDown' || e.key === 's') { e.preventDefault(); stepTo(px, py + 1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'a') { e.preventDefault(); stepTo(px - 1, py); }
+      else if (e.key === 'ArrowRight' || e.key === 'd') { e.preventDefault(); stepTo(px + 1, py); }
+    };
+    if (!previewOnly) window.addEventListener('keydown', activeKeyHandler);
+
+    syncAll();
+    iso.start();
+
+    if (mod._autoDemoBattle && enemies[0]) {
+      openBattleScreen(enemies[0], {});
+    }
+  }
+
+  /* ---------- 4. 六陣全破・孔門修養總評 ---------- */
+  function showSummary() {
+    cleanupBoard(); app.innerHTML = '';
+    var shell = T.el('div', 'page-shell');
+    var title = run.score >= 680 ? '仁孝君子・坦蕩成道' : run.score >= 460 ? '安仁賢士・克己復禮' : '問道初成・反求諸己';
+    var box = T.el('div', 'scroll-card center');
+    box.innerHTML =
+      '<div class="title-badge">六陣全破・孔門修養總評</div>' +
+      '<h2>' + T.esc(title) + '</h2>' +
+      '<p><b>' + T.esc(run.recordId) + '</b>｜總分：<b>' + run.score + '</b>｜累計答對：<b>' + (run.correctCount || 0) + ' 題</b>｜解鎖秘技：<b>' + countUnlockedSkills() + '/4</b></p>' +
+      '<div class="q-card" style="text-align:left"><b>六局處境抉擇足跡：</b><br>' +
+      run.choicesLog.map(function (c) { return '• ' + T.esc(c.stage) + ' → <b>' + T.esc(c.tag) + '</b>'; }).join('<br>') + '</div>';
+    var r = T.el('div', 'row center');
+    r.appendChild(T.btn('進入 DSE 模擬卷（8選＋3短答）→', '', showExam));
+    r.appendChild(T.btn('互動自動批改語譯小測 →', 'jade', showVocabTest));
+    r.appendChild(T.btn('返回主頁', 'secondary', showTitle));
+    box.appendChild(r);
+    shell.appendChild(box);
+    app.appendChild(shell);
+  }
+
+  /* ---------- 5. DSE 模擬卷 ---------- */
+  function showExam() {
+    cleanupBoard(); app.innerHTML = '';
+    run = run || CS.newRun({ sessionKey: CS.settings().sessionKey, studentName: '自主練習' });
+    var shell = T.el('div', 'page-shell');
+    var box = T.el('div', 'scroll-card');
+
+    var qs = shuffle(D.quizMC).slice(0, 8).map(function (q) {
+      return Object.assign({}, q, { shuf: shuffle(q.opts.map(function (t, i) { return { t: t, ok: i === q.ans }; })) });
+    });
+    var ans = {}, submitted = false;
+
+    function render() {
+      box.innerHTML = '';
+      var top = T.el('div', 'row', '<div class="title-badge">《論仁、論孝、論君子》DSE 模擬卷（' + T.esc(run.recordId) + '）</div>');
+      top.style.justifyContent = 'space-between';
+      top.appendChild(T.btn('返回戰棋主頁', 'secondary small', showTitle));
+      box.appendChild(top);
+
+      if (submitted) {
+        var st = ''; for (var i = 0; i < 8; i++) st += i < run.examScore ? '★' : '☆';
+        box.appendChild(T.el('div', 'q-card center', '<div style="font-size:28px;color:#d99a1e">' + st + '</div><b>選擇題得分：' + run.examScore + ' ／ 8</b>'));
+      }
+      qs.forEach(function (q, qi) {
+        var c = T.el('div', 'q-card');
+        c.innerHTML = '<div><b>第 ' + (qi + 1) + ' 題</b> <span class="tag">' + T.esc(q.type) + '</span></div><p style="white-space:pre-line;margin:6px 0">' + T.esc(q.q) + '</p>';
+        q.shuf.forEach(function (o, oi) {
+          var sel = ans[qi] === oi;
+          var cls = 'block small ' + (submitted ? (o.ok ? 'correct' : sel ? 'wrong' : 'light') : (sel ? 'jade' : 'light'));
+          var b = T.btn(o.t, cls, function () { if (!submitted) { ans[qi] = oi; render(); } });
+          if (submitted) b.disabled = true;
+          c.appendChild(b);
+        });
+        if (submitted) {
+          var ok = q.shuf[ans[qi]] && q.shuf[ans[qi]].ok;
+          c.classList.add(ok ? 'ok' : 'err');
+          c.appendChild(T.el('p', 'small', '<b>' + (ok ? '✔ 正確！' : '✘ 解析：') + '</b>' + T.esc(q.exp)));
+        }
+        box.appendChild(c);
+      });
+
+      D.quizShort.forEach(function (sq) {
+        var c = T.el('div', 'q-card');
+        c.innerHTML = '<div><b>' + T.esc(sq.title) + '</b></div><p class="small" style="margin:6px 0">' + T.esc(sq.q) + '</p>';
+        var ta = T.el('textarea', 'cq-input');
+        ta.value = run.shortAnswers[sq.id] || ''; ta.placeholder = '在此輸入你的答案……';
+        ta.oninput = function () { run.shortAnswers[sq.id] = ta.value; };
+        c.appendChild(ta);
+        if (submitted) c.appendChild(T.el('div', 'small', '<hr><b>評分參考：</b><br>' + T.esc(sq.model).replace(/\n/g, '<br>')));
+        box.appendChild(c);
+      });
+
+      var r = T.el('div', 'row center'); r.style.marginTop = '12px';
+      if (!submitted) {
+        r.appendChild(T.btn('交卷自動評分', '', function () {
+          submitted = true;
+          var sc = 0; run.examLog = [];
+          qs.forEach(function (q, qi) {
+            var p = q.shuf[ans[qi]]; var ok = !!(p && p.ok);
+            if (ok) sc++;
+            run.examLog.push({ picked: p ? p.t : '未選', correct: q.opts[q.ans], ok: ok });
+          });
+          run.examScore = sc;
+          CS.saveRecord(Object.assign({}, run, { updatedAt: new Date().toLocaleString('zh-Hant-HK') }));
+          sfx(880, 0.14); render();
+        }));
+      } else {
+        r.appendChild(T.btn('前往互動自動批改語譯小測 →', '', showVocabTest));
+        r.appendChild(T.btn('提交／複製紀錄給老師', 'jade', function () { T.submitRun(run); }));
+      }
+      box.appendChild(r);
+    }
+    render(); shell.appendChild(box); app.appendChild(shell);
+  }
+
+  /* ---------- 6. 互動自動批改語譯小測 ---------- */
+  function showVocabTest() {
+    cleanupBoard(); app.innerHTML = '';
+    run = run || CS.newRun({ sessionKey: CS.settings().sessionKey, studentName: '自主溫習' });
+    var shell = T.el('div', 'page-shell');
+    var box = T.el('div', 'scroll-card');
+
+    var top = T.el('div', 'row', '<div class="title-badge">互動自動批改語譯小測（' + T.esc(run.recordId) + '）</div>');
+    top.style.justifyContent = 'space-between';
+    top.appendChild(T.btn('返回戰棋主頁', 'secondary small', showTitle));
+    box.appendChild(top);
+
+    box.appendChild(T.el('h3', '', '第一部分：16 個重點字詞互動填空（16 分）'));
+    var vInputs = {}, vg = T.el('div', 'voc-grid');
+    D.vocab16.forEach(function (it) {
+      var c = T.el('div', 'q-card');
+      c.innerHTML = '<div><b>' + it.n + '. ' + T.esc(it.s) + '</b></div>';
+      var inp = T.el('input', 'cq-input'); inp.placeholder = '輸入「' + it.w + '」的解釋…';
+      c.appendChild(inp);
+      var chs = T.el('div', 'voc-chips');
+      shuffle(it.bank).forEach(function (opt) {
+        var sp = T.el('span', 'voc-chip', T.esc(opt));
+        sp.onclick = function () { inp.value = opt; sfx(600, 0.04); };
+        chs.appendChild(sp);
+      });
+      c.appendChild(chs);
+      var fb = T.el('div', 'small', ''); fb.style.marginTop = '6px'; c.appendChild(fb);
+      vInputs[it.n] = { inp: inp, fb: fb, card: c, it: it };
+      vg.appendChild(c);
+    });
+    box.appendChild(vg);
+
+    box.appendChild(T.el('h3', '', '第二部分：4 句重點語譯「點詞組句」分點批改（14 分）'));
+    var tbSel = {}, tbRefs = {};
+    D.translateBuild.forEach(function (tb) {
+      tbSel[tb.id] = tb.parts.map(function () { return null; });
+      var c = T.el('div', 'q-card');
+      c.innerHTML = '<div><span class="tag">' + T.esc(tb.src) + '</span> <span class="classical">' + T.esc(tb.q) + '</span></div>';
+      var prev = T.el('div', 'tb-preview', '（請逐節點選最精準的白話譯塊……）');
+      c.appendChild(prev);
+      var pd = T.el('div', 'tb-parts');
+      tb.parts.forEach(function (pt, pi) {
+        var pb = T.el('div', 'tb-part');
+        pb.innerHTML = '<div class="small muted"><b>' + T.esc(pt.label) + '</b>（1分）</div>';
+        var sh = shuffle(pt.opts.map(function (t, i) { return { t: t, ok: i === pt.ans }; }));
+        var pBtns = [];
+        sh.forEach(function (o, oi) {
+          var b = T.btn(o.t, 'light small block', function () {
+            tbSel[tb.id][pi] = o;
+            pBtns.forEach(function (bb, bi) { bb.classList.toggle('jade', bi === oi); bb.classList.toggle('light', bi !== oi); });
+            prev.textContent = tbSel[tb.id].map(function (x, k) { return x ? x.t : '〔' + tb.parts[k].label + '〕'; }).join('');
+          });
+          pBtns.push(b); pb.appendChild(b);
+        });
+        pd.appendChild(pb);
+      });
+      c.appendChild(pd);
+      var fb = T.el('div', 'small', ''); fb.style.marginTop = '6px'; c.appendChild(fb);
+      tbRefs[tb.id] = { card: c, fb: fb, tb: tb };
+      box.appendChild(c);
+    });
+
+    var banner = T.el('div', 'q-card center', ''); banner.style.display = 'none';
+    box.appendChild(banner);
+
+    var r = T.el('div', 'row center'); r.style.marginTop = '12px';
+    r.appendChild(T.btn('立即自動批改（滿分 30 分）', '', function () {
+      var vs = 0, logs = [];
+      D.vocab16.forEach(function (it) {
+        var rec = vInputs[it.n], val = rec.inp.value.trim();
+        var ok = val.length > 0 && it.accept.some(function (a) { return val.indexOf(a) >= 0 || a.indexOf(val) >= 0; });
+        rec.card.classList.remove('ok', 'err'); rec.card.classList.add(ok ? 'ok' : 'err');
+        logs.push('詞' + it.n + '「' + it.w + '」：' + (val || '空') + (ok ? '（✔）' : '（✘ 正解：' + it.std + '）'));
+        rec.fb.innerHTML = ok ? ('<b style="color:#2b7a4b">✔ 正確</b>｜' + T.esc(it.std)) : ('<b style="color:#a82e26">✘ 正解：</b>' + T.esc(it.std));
+        if (ok) vs++;
+      });
+      var ts = 0, tm = 0;
+      D.translateBuild.forEach(function (tb) {
+        var rec = tbRefs[tb.id], got = 0, miss = [];
+        tb.parts.forEach(function (pt, pi) {
+          tm++; var p = tbSel[tb.id][pi];
+          if (p && p.ok) got++; else miss.push(pt.label);
+        });
+        ts += got;
+        logs.push(tb.src + '：' + got + '/' + tb.parts.length + (miss.length ? '（失分：' + miss.join('、') + '）' : '（全對）'));
+        rec.card.classList.remove('ok', 'err'); rec.card.classList.add(got === tb.parts.length ? 'ok' : 'err');
+        rec.fb.innerHTML = '<b>得分：' + got + ' ／ ' + tb.parts.length + '</b>' + (miss.length ? '（失分：' + T.esc(miss.join('、')) + '）' : '') + '<br><b>參考：</b>' + T.esc(tb.ref);
+      });
+      var tot = vs + ts, maxT = 16 + tm;
+      run.vocabScore = tot + '/' + maxT + '（字詞' + vs + '/16，語譯' + ts + '/' + tm + '）';
+      run.vocabLog = logs;
+      CS.saveRecord(Object.assign({}, run, { updatedAt: new Date().toLocaleString('zh-Hant-HK') }));
+      banner.style.display = '';
+      banner.innerHTML = '<h3>自動批改總分：' + tot + ' ／ ' + maxT + '</h3><p>字詞：<b>' + vs + '/16</b>　｜　點詞組句語譯：<b>' + ts + '/' + tm + '</b></p>';
+      sfx(880, 0.15);
+    }));
+    r.appendChild(T.btn('提交／複製紀錄給老師', 'jade', function () { T.submitRun(run); }));
+    box.appendChild(r);
+    shell.appendChild(box); app.appendChild(shell);
+  }
+
+  window.CQGame = {
+    showTitle: showTitle,
+    launchStage: launchStage,
+    startBoardWithMod: startBoardWithMod,
+    setDemoCorrectCount: function (n) {
+      run = run || CS.newRun({ studentName: '陳大文', sessionKey: '5A－30' });
+      run.correctCount = n;
+      run.unlockedSkills = countUnlockedSkills();
+    }
+  };
+  window.addEventListener('DOMContentLoaded', showAccessGate);
+})();
+
+</script>
+</body></html>
